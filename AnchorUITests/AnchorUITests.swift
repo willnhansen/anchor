@@ -32,7 +32,7 @@ final class AnchorUITests: XCTestCase {
 
         // Offline lapse demo: skip ahead and preview the coach's email.
         app.swipeUp()
-        app.segmentedControls["lapseSimulation"].buttons["Stops checking in"].tap()
+        app.buttons["Stops checking in"].tap()
         app.buttons["previewEmail"].tap()
         XCTAssertTrue(app.navigationBars["Email preview"].waitForExistence(timeout: 3))
     }

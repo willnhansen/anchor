@@ -36,6 +36,10 @@ public struct Completion: Equatable, Sendable {
     public static func + (lhs: Completion, rhs: Completion) -> Completion {
         Completion(completed: lhs.completed + rhs.completed, scheduled: lhs.scheduled + rhs.scheduled)
     }
+
+    public static func += (lhs: inout Completion, rhs: Completion) {
+        lhs = lhs + rhs
+    }
 }
 
 public enum ProgressCalculator {
@@ -58,8 +62,7 @@ public enum ProgressCalculator {
         calendar: Calendar
     ) -> [UUID?: Completion] {
         habits.reduce(into: [:]) { result, habit in
-            result[habit.valueID, default: Completion()] = result[habit.valueID, default: Completion()]
-                + completion(for: habit, in: days, calendar: calendar)
+            result[habit.valueID, default: Completion()] += completion(for: habit, in: days, calendar: calendar)
         }
     }
 

@@ -50,7 +50,11 @@ xcodebuild -project Anchor.xcodeproj -scheme Anchor -configuration Debug \
 APP="build/Build/Products/Debug-iphonesimulator/Anchor.app"
 
 xcrun simctl boot "$UDID" 2>/dev/null || true
-open -a Simulator --args -CurrentDeviceUDID "$UDID"
+# Show the Simulator window if this Xcode has one; screenshots work headless either way.
+SIM_APP="$DEVELOPER_DIR/Applications/Simulator.app"
+if [[ -d "$SIM_APP" ]]; then open "$SIM_APP" --args -CurrentDeviceUDID "$UDID"
+else open -a Simulator --args -CurrentDeviceUDID "$UDID" 2>/dev/null || echo "(Simulator window not found; running headless)"
+fi
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 # Consistent screenshots: 9:41, full battery.
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 2>/dev/null || true

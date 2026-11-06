@@ -84,7 +84,7 @@ struct DayKeyTests {
     @Test("encodes as a plain string")
     func codable() throws {
         let data = try JSONEncoder().encode([day("2026-11-05")])
-        #expect(String(decoding: data, as: UTF8.self) == "[\"2026-11-05\"]")
+        #expect(String(bytes: data, encoding: .utf8) == "[\"2026-11-05\"]")
         #expect(try JSONDecoder().decode([DayKey].self, from: data) == [day("2026-11-05")])
         #expect(throws: DecodingError.self) {
             try JSONDecoder().decode([DayKey].self, from: Data("[\"nope\"]".utf8))

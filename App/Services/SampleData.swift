@@ -15,23 +15,22 @@ enum SampleData {
         [health, learning, connection, rest].forEach(context.insert)
 
         let start = today.adding(days: -21, calendar: calendar)
-        // (name, value, recurrence, chance of completion on a scheduled past day)
-        let specs: [(String, PersonalValue, Recurrence, Double)] = [
-            ("Move for 30 min", health, .daily, 0.75),
-            ("Lift", health, Recurrence(weekdays: [2, 4, 6]), 0.8),
-            ("Read 20 pages", learning, .daily, 0.6),
-            ("Review lecture notes", learning, .weekdaysOnly, 0.7),
-            ("Call or text a friend", connection, Recurrence(weekdays: [1, 4]), 0.9),
-            ("Lights out by 11:30", rest, .daily, 0.55)
+        let specs: [HabitSpec] = [
+            .init(name: "Move for 30 min", value: health, recurrence: .daily, chance: 0.75),
+            .init(name: "Lift", value: health, recurrence: Recurrence(weekdays: [2, 4, 6]), chance: 0.8),
+            .init(name: "Read 20 pages", value: learning, recurrence: .daily, chance: 0.6),
+            .init(name: "Review lecture notes", value: learning, recurrence: .weekdaysOnly, chance: 0.7),
+            .init(name: "Call or text a friend", value: connection, recurrence: Recurrence(weekdays: [1, 4]), chance: 0.9),
+            .init(name: "Lights out by 11:30", value: rest, recurrence: .daily, chance: 0.55)
         ]
 
         var generator = SeededGenerator(seed: 42)
         for (index, spec) in specs.enumerated() {
-            let habit = Habit(name: spec.0, value: spec.1, recurrence: spec.2, startDay: start, sortOrder: index)
+            let habit = Habit(name: spec.name, value: spec.value, recurrence: spec.recurrence, startDay: start, sortOrder: index)
             context.insert(habit)
             var day = start
             while day < today {
-                if spec.2.isScheduled(on: day, calendar: calendar), Double.random(in: 0..<1, using: &generator) < spec.3 {
+                if spec.recurrence.isScheduled(on: day, calendar: calendar), Double.random(in: 0..<1, using: &generator) < spec.chance {
                     let checkIn = CheckIn(dayKey: day.string, completed: true)
                     checkIn.needsSync = false
                     context.insert(checkIn)
@@ -51,6 +50,14 @@ enum SampleData {
             context.insert(TaskItem(title: task.0, dueDate: now.addingTimeInterval(task.1)))
         }
         try? context.save()
+    }
+
+    /// A sample habit and the chance it was completed on each scheduled past day.
+    private struct HabitSpec {
+        let name: String
+        let value: PersonalValue
+        let recurrence: Recurrence
+        let chance: Double
     }
 
     @MainActor

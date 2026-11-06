@@ -53,7 +53,8 @@ struct CoachView: View {
                 .font(.system(size: 44))
                 .foregroundStyle(.tint)
             Text("Add someone in your corner").font(.title3.bold())
-            Text("A coach, mentor, or friend can see your weekly progress and gets an email if you go quiet. You choose what they see, and you can revoke access any time.")
+            Text("A coach, mentor, or friend can see your weekly progress and gets an email if you go quiet. "
+                 + "You choose what they see, and you can revoke access any time.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -155,7 +156,8 @@ private struct PendingInviteCard: View {
                 .padding(.vertical, 10)
                 .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
                 .textSelection(.enabled)
-            ShareLink(item: "I'm using Anchor to build habits and I'd like you to keep me accountable. Accept with code \(link.inviteCode).") {
+            ShareLink(item: "I'm using Anchor to build habits and I'd like you to keep me accountable. "
+                      + "Accept with code \(link.inviteCode).") {
                 Label("Share invite", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -350,7 +352,7 @@ private struct CoachPreview: View {
             }
         }
         .sheet(item: $previewingEmail) { email in
-            EmailPreview(email: email, to: link.coachEmail)
+            EmailPreview(email: email, recipient: link.coachEmail)
         }
     }
 
@@ -383,7 +385,7 @@ extension LapseEmail: @retroactive Identifiable {
 private struct EmailPreview: View {
     @Environment(\.dismiss) private var dismiss
     let email: LapseEmail
-    let to: String
+    let recipient: String
 
     var body: some View {
         NavigationStack {
@@ -391,7 +393,7 @@ private struct EmailPreview: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
                         GridRow { Text("From").foregroundStyle(.secondary); Text("Anchor alerts") }
-                        GridRow { Text("To").foregroundStyle(.secondary); Text(to) }
+                        GridRow { Text("To").foregroundStyle(.secondary); Text(recipient) }
                         GridRow { Text("Subject").foregroundStyle(.secondary); Text(email.subject).bold() }
                     }
                     .font(.subheadline)
