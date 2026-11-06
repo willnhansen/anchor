@@ -1,0 +1,18 @@
+included:
+  - App
+  - Packages/AnchorCore/Sources
+  - Packages/AnchorCore/Tests
+  - AnchorUITests
+excluded:
+  - Packages/AnchorCore/.build
+line_length:
+  warning: 140
+  error: 200
+identifier_name:
+  excluded: [id, z]
+type_body_length:
+  warning: 300
+file_length:
+  warning: 500
+disabled_rules:
+  - trailing_comma

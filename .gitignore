@@ -1,0 +1,11 @@
+.DS_Store
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+# Secrets (Supabase keys etc.) go in an untracked xcconfig
+Secrets.xcconfig
+supabase/.temp/
+fastlane/report.xml
