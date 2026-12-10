@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anchor (Tentative Name): Alpha Release &amp; Task Backlog</title>
+<style>
+  @page { size: letter; margin: 0.5in 0.6in; }
+  body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.32; color: #1d1d1f; }
+  h1 { font-size: 19pt; margin: 0 0 2pt; }
+  .byline { color: #6e6e73; margin: 0 0 6pt; }
+  h2 { font-size: 13pt; margin: 11pt 0 4pt; border-bottom: 1px solid #e3e3e6; padding-bottom: 3pt; }
+  h2, .sub { break-after: avoid; page-break-after: avoid; }
+  p { margin: 0 0 5pt; }
+  ul { margin: 0 0 5pt; padding-left: 16pt; }
+  li { margin: 0 0 1pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #d9d9de; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #f3f3f5; }
+  td.n, th.n { text-align: right; }
+  figure { margin: 4pt 0 6pt; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figure.shots img { max-height: 4.4in; }
+  figure.board img { max-height: 2.5in; }
+  table { page-break-inside: auto; } tr { page-break-inside: avoid; }
+  figcaption { font-size: 9pt; color: #6e6e73; margin-top: 3pt; }
+  a { color: #00756f; }
+  .sub { font-weight: 600; margin: 6pt 0 2pt; }
+</style>
+</head>
+<body>
+<h1>Anchor (Tentative Name): Alpha Release &amp; Task Backlog</h1>
+<p class="byline">CS146S Aut26 · Will Hansen · November 5, 2026</p>
+
+<h2>Alpha overview</h2>
+<p>The alpha of Anchor is a native iOS app that covers all four of my MVP areas and runs fully offline; coach sharing is simulated on the device until the backend is built.</p>
+<p>Anchor is a habit tracker for students and new grads. It ties every habit to one of the user's 3–5 personal values, and lets a coach see progress and get alerted when the user lapses. The alpha is built in Swift with SwiftUI and SwiftData, and stores everything on the phone. It makes no network calls.</p>
+<p>The date logic (week boundaries, recurrence, progress by value, streaks, and the lapse rule) lives in a separate pure Swift package, AnchorCore. It has 41 unit tests covering time zones, daylight saving changes, and New Year weeks. The same rules will drive the backend's daily lapse job, so the app and server agree on what counts as a lapse.</p>
+
+<h2>Early working demo</h2>
+<p>The demo opens on a welcome screen. <strong>Explore with sample data</strong> loads three weeks of history, so every screen has something to show.</p>
+<p>The screenshots below are from the iOS 27.2 simulator. A UI test walks the demo and captures each screen, and it passes.</p>
+<figure class="shots">
+  <img src="../screenshots/alpha-overview.png" alt="Six Anchor screens: value onboarding, weekly habit grid, progress by value, tasks, the coach's view with a simulated lapse, and the lapse alert email">
+</figure>
+<table>
+  <thead><tr><th>Feature</th><th>What the alpha does</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Values onboarding</td><td>Pick 3–5 values from 12 suggestions or type your own</td><td>Functional</td></tr>
+    <tr><td>Weekly habit checklist</td><td>Grid of 7 checkboxes per habit, one-tap check-off, streaks, past-week navigation, overall % ring</td><td>Functional</td></tr>
+    <tr><td>Habit editor</td><td>Name, value it serves, daily / weekdays / custom days</td><td>Functional</td></tr>
+    <tr><td>Progress by value</td><td>Bar per value, e.g. "Health 9/12 check-ins"</td><td>Functional</td></tr>
+    <tr><td>Tasks and deadlines</td><td>Task list with due dates, added to iOS Calendar via EventKit (write-only access); habits never go to the calendar</td><td>Functional</td></tr>
+    <tr><td>Coach invite and permissions</td><td>Invite code, share sheet, choose what the coach sees, revoke</td><td>Placeholder: stored on the device, coach acceptance simulated by a button</td></tr>
+    <tr><td>Coach view and lapse alerts</td><td>"What your coach sees" panel, lapse check, preview of the alert email after simulated quiet days</td><td>Placeholder: same rules as the planned backend, but no email is sent</td></tr>
+    <tr><td>Sign-in, sync, backend</td><td>Supabase auth, check-in sync, access rules, daily lapse job</td><td>Not started</td></tr>
+    <tr><td>Widget, ICS export, Screen Time</td><td>Stretch goals</td><td>Not started</td></tr>
+  </tbody>
+</table>
+
+<h2>Task backlog</h2>
+<p>The backlog has 28 tasks on a <a href="https://github.com/users/willnhansen/projects/1">GitHub Project board</a>, with each task a <a href="https://github.com/WillNHansen/anchor/issues">GitHub issue</a>: 10 done, 1 in progress, 17 to do. The next milestone is the Supabase backend that makes the coach link real.</p>
+<p>Each task has a title, a description, a Status (Todo, In Progress, Done), a Priority (High, Medium, Low), an area label (app, backend, infra, docs, stretch), and an assignee. I'm working solo, so every task is assigned to me.</p>
+<figure class="board">
+  <img src="../screenshots/backlog-board.jpg" alt="Anchor backlog on a GitHub Project board: Todo 17, In Progress 1, Done 10, each card showing its area and priority labels and assignee">
+</figure>
+<table>
+  <thead><tr><th>Status</th><th class="n">High</th><th class="n">Medium</th><th class="n">Low</th><th class="n">Total</th></tr></thead>
+  <tbody>
+    <tr><td>Done</td><td class="n">8</td><td class="n">2</td><td class="n">0</td><td class="n">10</td></tr>
+    <tr><td>In progress</td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">1</td></tr>
+    <tr><td>To do</td><td class="n">6</td><td class="n">4</td><td class="n">7</td><td class="n">17</td></tr>
+  </tbody>
+</table>
+<p>High-priority work still to do:</p>
+<ul>
+  <li>Supabase schema migrations (profiles, values, habits, checkins, coach_links)</li>
+  <li>Row-Level Security policies, with automated tests that find zero cross-user reads</li>
+  <li>Sign in with Apple</li>
+  <li>Offline-first check-in sync, tested against simulated network loss</li>
+  <li>invite-coach and accept-invite Edge Functions, replacing the simulated accept button</li>
+  <li>Daily lapse job (pg_cron + Resend email)</li>
+</ul>
+
+<h2>Reflection on AI tool use</h2>
+<p>Claude Code took the alpha from an empty folder to a tested app running on the simulator in one evening. The hard parts were setting up the environment and checking its work.</p>
+<p class="sub">Tools used so far</p>
+<ul>
+  <li>Claude Code (desktop app) to write the SwiftUI app, the data model, the tests, the CI config and the scripts.</li>
+  <li>Claude Code with the GitHub CLI to create the repo and file the 28 backlog issues.</li>
+  <li>I also tried out Claude Docs for the first time to work on this write-up.</li>
+</ul>
+<p class="sub">How it sped things up</p>
+<ul>
+  <li>I've never built for iOS. Claude Code wrote idiomatic SwiftUI and SwiftData code and explained the patterns as it went, which saved days of reading documentation.</li>
+  <li>Asking for the date logic as a pure package with tests first meant everything else had a checked foundation: 41 tests covering daylight saving, time zones and week boundaries.</li>
+  <li>The CLAUDE.md file and scripts in the repo give later agent sessions the same rules and build commands without re-explaining.</li>
+</ul>
+<p class="sub">Successes</p>
+<ul>
+  <li>Xcode wasn't installed, so the app couldn't be built normally. Claude Code worked around it by typechecking the app against the macOS SDK with a small stand-in for SwiftData. It then proved the check worked by planting a deliberate error.</li>
+  <li>Reviewing the spec with it turned up a real gap: detecting an uninstall needs a "last seen" signal, not just check-ins. That is now in the backlog.</li>
+</ul>
+<p class="sub">Challenges</p>
+<ul>
+  <li>Two of the AI-written tests failed on the first run because the tests themselves were wrong: a timestamp constant and a sum of 26 written as 33. The code was right. This is why the proposal says AI tests get reviewed by hand.</li>
+  <li>"It compiles" is not "it works". The first simulator run turned up a bug the typecheck couldn't: the app's accent colour wasn't being applied.</li>
+  <li>Setup problems (missing Xcode, Command Line Tools that lack SwiftData) took more time than writing features.</li>
+</ul>
+<p class="sub">Insight</p>
+<p>AI output is only as trustworthy as the checks around it. Putting the logic where it can be tested, and making the agent prove its checks work, mattered more than how fast it wrote code.</p>
+</body>
+</html>
