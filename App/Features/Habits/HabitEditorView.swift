@@ -101,6 +101,7 @@ struct HabitEditorView: View {
             .confirmationDialog("Delete this habit and its history?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
                     if let habit = editingHabit {
+                        SyncTombstone.record(habit, in: context)
                         context.delete(habit)
                         try? context.save()
                     }

@@ -4,11 +4,19 @@ import SwiftData
 @main
 struct AnchorApp: App {
     let container: ModelContainer
+    @State private var account: AccountStore
+    @State private var sync: SyncService
 
     init() {
         let args = ProcessInfo.processInfo.arguments
         // `-demo` launches with fresh in-memory sample data (handy for screenshots and UI tests).
         let inMemory = args.contains("-demo") || args.contains("-uitesting")
+        if args.contains("-uitesting") {
+            // Each UI test launch starts like a fresh install (the Keychain session aside).
+            for key in ["coachOnly", "userDisplayName", "syncAccountID"] {
+                UserDefaults.standard.removeObject(forKey: key)
+            }
+        }
         let config = ModelConfiguration(isStoredInMemoryOnly: inMemory)
         do {
             container = try ModelContainer(for: Schema(AnchorSchema.models), configurations: config)
@@ -18,24 +26,40 @@ struct AnchorApp: App {
         if args.contains("-demo") {
             SampleData.load(into: container.mainContext)
         }
+        _account = State(initialValue: AccountStore())
+        _sync = State(initialValue: SyncService(container: container))
     }
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(account)
+                .environment(sync)
         }
         .modelContainer(container)
     }
 }
 
 struct RootView: View {
+    @Environment(AccountStore.self) private var account
+    @Environment(SyncService.self) private var sync
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var values: [PersonalValue]
+    @AppStorage("coachOnly") private var coachOnly = false
 
     var body: some View {
-        if values.isEmpty {
-            OnboardingView()
-        } else {
-            MainTabView()
+        Group {
+            if !values.isEmpty {
+                MainTabView()
+            } else if coachOnly {
+                CoachOnlyHomeView()
+            } else {
+                OnboardingView()
+            }
+        }
+        .onChange(of: account.userID, initial: true) { _, id in sync.accountChanged(to: id) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { sync.schedule(after: .zero) }
         }
     }
 }
@@ -68,5 +92,8 @@ enum PreviewStore {
 }
 
 #Preview("App") {
-    RootView().modelContainer(PreviewStore.container)
+    RootView()
+        .modelContainer(PreviewStore.container)
+        .environment(AccountStore())
+        .environment(SyncService(container: PreviewStore.container))
 }

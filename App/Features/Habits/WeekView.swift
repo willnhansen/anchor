@@ -30,6 +30,8 @@ struct WeekView: View {
                     } else {
                         HabitGrid(days: days, today: today, habits: habits) { habit, day in
                             habit.toggle(on: day, in: context)
+                            // Persist now (and let sync see it) rather than waiting for autosave.
+                            try? context.save()
                         } onEdit: { habit in
                             editor = .edit(habit)
                         }

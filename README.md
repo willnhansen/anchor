@@ -16,7 +16,9 @@ See [docs/proposal.md](docs/proposal.md) and [docs/spec.md](docs/spec.md).
 | Lapse demo: simulate quiet days, preview the coach's alert email | ✅ local only, nothing is sent |
 | Offline-first SwiftData store with `needsSync` flags, ready for sync | ✅ |
 | Supabase schema + Row-Level Security, with pgTAP cross-user tests | ✅ local (`supabase/`) |
-| Sign in with Apple, check-in sync, invite functions, lapse email | ⏳ next |
+| Offline-first sync of values, habits and check-ins | ✅ against the local stack |
+| Real coach invites: `invite-coach` / `accept-invite`, coach-only mode | ✅ against the local stack |
+| Sign in with Apple (dev builds use email sign-in), hosted project, lapse email | ⏳ next |
 
 ## Run it
 
@@ -37,14 +39,25 @@ To always launch with sample data, edit the scheme (Product › Scheme › Edit 
 
 ```bash
 ./scripts/test-core.sh          # date/recurrence/progress/lapse logic, no Xcode needed
-./scripts/typecheck-app.sh      # typecheck the app without Xcode (SwiftData shim)
 xcodebuild -project Anchor.xcodeproj -scheme Anchor \
   -destination 'platform=iOS Simulator,name=iPhone 17' test   # + UI smoke test
 
-# Backend (needs Docker + `brew install supabase/tap/supabase`)
-supabase db start               # local Postgres with all migrations applied
+# Backend (needs Docker, `brew install supabase/tap/supabase deno`)
+supabase start                  # local stack: Postgres, auth, API
+supabase functions serve        # Edge Functions, in another terminal
 supabase test db                # RLS + schema tests (pgTAP)
-supabase db reset               # re-apply migrations from scratch
+./scripts/test-functions.sh     # invite-coach / accept-invite integration tests
+./scripts/test-e2e.sh           # UI: sign up, sync, invite, accept, restore from server
+./scripts/test-e2e.sh --offline # UI: a check-off made during a server outage syncs afterwards
 ```
+
+## Run against the local backend
+
+```bash
+supabase start && supabase functions serve   # leave running
+./scripts/use-local-backend.sh               # writes Config/Secrets.xcconfig (untracked)
+```
+
+Rebuild and run. The Coach tab now has a developer sign-in (email and password, Debug builds only) instead of the demo banner. Sign in on two simulators, or sign out and back in as someone else, to be the client and the coach. On a fresh install, "I'm here to coach someone" skips habit setup. `./scripts/use-local-backend.sh --off` goes back to fully offline. `-demo` launches always stay offline.
 
 After adding or removing files, run `xcodegen generate` (`brew install xcodegen`). `project.yml` is the source of truth.

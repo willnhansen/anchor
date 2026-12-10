@@ -4,6 +4,7 @@ import AnchorCore
 
 /// The user's 3–5 values, each with its habits and this week's progress.
 struct ValuesView: View {
+    @Environment(AccountStore.self) private var account
     @Environment(\.modelContext) private var context
     @Environment(\.calendar) private var calendar
     @Query(sort: \PersonalValue.sortOrder) private var values: [PersonalValue]
@@ -43,9 +44,11 @@ struct ValuesView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
+                        // Signed in, the server copy would just sync back; sign out to reset.
                         Button("Reset demo", systemImage: "arrow.counterclockwise", role: .destructive) {
                             confirmingReset = true
                         }
+                        .disabled(account.isSignedIn)
                     } label: {
                         Label("More", systemImage: "ellipsis.circle")
                     }
@@ -131,11 +134,16 @@ struct ValuesView: View {
     private func delete(at offsets: IndexSet) {
         // Keep at least one value; with zero the app returns to onboarding.
         guard values.count - offsets.count >= 1 else { return }
-        for index in offsets { context.delete(values[index]) }
+        for index in offsets {
+            SyncTombstone.record(values[index], in: context)
+            context.delete(values[index])
+        }
         try? context.save()
     }
 }
 
 #Preview {
-    ValuesView().modelContainer(PreviewStore.container)
+    ValuesView()
+        .modelContainer(PreviewStore.container)
+        .environment(AccountStore())
 }
