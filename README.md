@@ -15,7 +15,8 @@ See [docs/proposal.md](docs/proposal.md) and [docs/spec.md](docs/spec.md).
 | Coach: invite code, permissions, simulated accept, revoke, "what your coach sees" | ✅ local only |
 | Lapse demo: simulate quiet days, preview the coach's alert email | ✅ local only, nothing is sent |
 | Offline-first SwiftData store with `needsSync` flags, ready for sync | ✅ |
-| Supabase backend (auth, sync, RLS, lapse email) | ⏳ next |
+| Supabase schema + Row-Level Security, with pgTAP cross-user tests | ✅ local (`supabase/`) |
+| Sign in with Apple, check-in sync, invite functions, lapse email | ⏳ next |
 
 ## Run it
 
@@ -39,6 +40,11 @@ To always launch with sample data, edit the scheme (Product › Scheme › Edit 
 ./scripts/typecheck-app.sh      # typecheck the app without Xcode (SwiftData shim)
 xcodebuild -project Anchor.xcodeproj -scheme Anchor \
   -destination 'platform=iOS Simulator,name=iPhone 17' test   # + UI smoke test
+
+# Backend (needs Docker + `brew install supabase/tap/supabase`)
+supabase db start               # local Postgres with all migrations applied
+supabase test db                # RLS + schema tests (pgTAP)
+supabase db reset               # re-apply migrations from scratch
 ```
 
 After adding or removing files, run `xcodegen generate` (`brew install xcodegen`). `project.yml` is the source of truth.

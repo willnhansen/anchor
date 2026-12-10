@@ -31,3 +31,17 @@ jobs:
           xcodebuild -project Anchor.xcodeproj -scheme Anchor \
             -destination "platform=iOS Simulator,name=$DEVICE" \
             CODE_SIGNING_ALLOWED=NO build test
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Start Postgres and apply migrations
+        run: supabase db start
+      - name: RLS and schema tests (pgTAP)
+        run: supabase test db
+      - name: Schema lint
+        run: supabase db lint --fail-on warning
