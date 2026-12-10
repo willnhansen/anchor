@@ -51,7 +51,21 @@ final class BackendE2ETests: XCTestCase {
         let message = app.staticTexts["acceptMessage"]
         XCTAssertTrue(message.waitForExistence(timeout: 10))
         XCTAssertEqual(message.label, "You're now Alice's coach.")
-        XCTAssertTrue(app.staticTexts["client-Alice"].waitForExistence(timeout: 10))
+        let aliceRow = app.buttons["client-Alice"]
+        XCTAssertTrue(aliceRow.waitForExistence(timeout: 10))
+
+        // Carol opens Alice's progress: read from the server through RLS, in Alice's calendar.
+        aliceRow.tap()
+        XCTAssertTrue(app.staticTexts["lapse-onTrack"].waitForExistence(timeout: 10), "Alice just checked in and synced")
+        XCTAssertTrue(app.staticTexts["clientLastSeen"].exists, "the heartbeat should have reached the server")
+        XCTAssertTrue(app.otherElements["clientHabit-Move for 30 min"].waitForExistence(timeout: 10)
+                      || app.staticTexts["clientHabit-Move for 30 min"].exists)
+        XCTAssertTrue(app.staticTexts["Last 4 weeks"].exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "coach-client-progress"
+        shot.lifetime = .keepAlways
+        add(shot)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
 
         // Same code again: dead.
         field.tap()

@@ -1,5 +1,6 @@
 import Foundation
 import Supabase
+import AnchorCore
 
 /// Coach links: creating and redeeming invites (Edge Functions), and the coach's client list.
 extension SyncService {
@@ -44,22 +45,77 @@ extension SyncService {
     }
 
     func pullClients(_ client: SupabaseClient, owner: UUID) async throws {
-        let links: [ClientLinkRow] = try await client.from("coach_links")
-            .select("id,client_id,can_view_progress,activated_at")
-            .eq("coach_id", value: owner.uuidString)
-            .eq("status", value: "active")
-            .execute().value
-        var names: [UUID: String] = [:]
-        if !links.isEmpty {
-            let profiles: [ProfileRow] = try await client.from("profiles")
-                .select("id,display_name")
-                .in("id", values: links.map(\.clientID.uuidString))
-                .execute().value
-            for profile in profiles { names[profile.id] = profile.displayName }
+        clients = try await client.rpc("coached_clients").execute().value
+    }
+
+    /// Reports "the app is in use" for the lapse check (#17), at most every 15 minutes.
+    /// The server stamps the time itself; the time zone lets it work out the user's "today".
+    func sendLastSeenIfDue(_ client: SupabaseClient) async throws {
+        if let lastSeenSent, Date.now.timeIntervalSince(lastSeenSent) < 15 * 60 { return }
+        try await client.rpc("heartbeat", params: ["tz": TimeZone.current.identifier]).execute()
+        lastSeenSent = .now
+    }
+
+    /// A client's values, active habits and recent completed check-ins, for the coach's view.
+    /// RLS returns nothing unless the link is active and the client shares progress.
+    func loadProgress(of link: ClientLink, days: Int = 35) async throws -> ClientProgress {
+        guard let client else { throw BackendError.message("Not connected to a server.") }
+        let owner = link.clientID.uuidString
+        let since = DayKey.today(calendar: link.calendar).adding(days: -days, calendar: link.calendar)
+        do {
+            async let values: [ValueRecord] = client.from("personal_values")
+                .select().eq("user_id", value: owner).order("sort_order").execute().value
+            async let habits: [HabitRecord] = client.from("habits")
+                .select().eq("user_id", value: owner).eq("is_archived", value: false)
+                .order("sort_order").execute().value
+            async let checkIns: [CheckInRecord] = client.from("checkins")
+                .select("habit_id,day,completed,updated_at")
+                .eq("user_id", value: owner).eq("completed", value: true)
+                .gte("day", value: since.string).execute().value
+            return try await ClientProgress(values: values, habits: habits, checkIns: checkIns)
+        } catch {
+            throw BackendError.from(error)
         }
-        clients = links.map {
-            ClientLink(id: $0.id, clientID: $0.clientID, clientName: names[$0.clientID],
-                       canViewProgress: $0.canViewProgress, activatedAt: $0.activatedAt)
+    }
+}
+
+/// What a coach can see of one client, as plain rows (nothing is stored on the coach's device).
+struct ClientProgress {
+    var values: [ValueRecord]
+    var habits: [HabitRecord]
+    var checkIns: [CheckInRecord]
+
+    var snapshots: [HabitSnapshot] {
+        let done = Dictionary(grouping: checkIns, by: \.habitID)
+            .mapValues { Set($0.compactMap { DayKey(string: $0.day) }) }
+        return habits.compactMap { habit in
+            guard let start = DayKey(string: habit.startDay) else { return nil }
+            return HabitSnapshot(id: habit.id, valueID: habit.valueID,
+                                 recurrence: Recurrence(weekdays: habit.scheduledWeekdays),
+                                 startDay: start, completedDays: done[habit.id] ?? [])
         }
+    }
+}
+
+extension ClientLink {
+    /// The client's own calendar: "today" and "this week" are theirs, not the coach's.
+    var calendar: Calendar {
+        var calendar = Calendar.current
+        calendar.timeZone = TimeZone(identifier: timeZone) ?? .current
+        return calendar
+    }
+
+    /// The same rule the lapse email job uses. Nil when the client shares neither progress nor alerts.
+    func lapseStatus(now: Date = .now) -> LapseStatus? {
+        guard canViewProgress || receivesLapseAlerts else { return nil }
+        let calendar = calendar
+        return LapseCheck.status(
+            lastCheckIn: lastCheckIn.flatMap(DayKey.init(string:)),
+            lastSeen: lastSeenAt.map { DayKey($0, calendar: calendar) },
+            linkedSince: DayKey(activatedAt ?? now, calendar: calendar),
+            today: DayKey.today(calendar: calendar, now: now),
+            thresholdDays: lapseThresholdDays,
+            calendar: calendar
+        )
     }
 }
