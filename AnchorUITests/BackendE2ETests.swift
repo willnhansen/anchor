@@ -54,18 +54,7 @@ final class BackendE2ETests: XCTestCase {
         let aliceRow = app.buttons["client-Alice"]
         XCTAssertTrue(aliceRow.waitForExistence(timeout: 10))
 
-        // Carol opens Alice's progress: read from the server through RLS, in Alice's calendar.
-        aliceRow.tap()
-        XCTAssertTrue(app.staticTexts["lapse-onTrack"].waitForExistence(timeout: 10), "Alice just checked in and synced")
-        XCTAssertTrue(app.staticTexts["clientLastSeen"].exists, "the heartbeat should have reached the server")
-        XCTAssertTrue(app.otherElements["clientHabit-Move for 30 min"].waitForExistence(timeout: 10)
-                      || app.staticTexts["clientHabit-Move for 30 min"].exists)
-        XCTAssertTrue(app.staticTexts["Last 4 weeks"].exists)
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = "coach-client-progress"
-        shot.lifetime = .keepAlways
-        add(shot)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        checkClientProgress(app, row: aliceRow)
 
         // Same code again: dead.
         field.tap()
@@ -121,6 +110,21 @@ final class BackendE2ETests: XCTestCase {
     // MARK: - Helpers
 
     /// Week cells are labelled "<habit>, <weekday>"; future days are disabled but also "Not done".
+    /// Carol opens Alice's progress: read from the server through RLS, in Alice's calendar.
+    private func checkClientProgress(_ app: XCUIApplication, row: XCUIElement) {
+        row.tap()
+        XCTAssertTrue(app.staticTexts["lapse-onTrack"].waitForExistence(timeout: 10), "Alice just checked in and synced")
+        XCTAssertTrue(app.staticTexts["clientLastSeen"].exists, "the heartbeat should have reached the server")
+        XCTAssertTrue(app.otherElements["clientHabit-Move for 30 min"].waitForExistence(timeout: 10)
+                      || app.staticTexts["clientHabit-Move for 30 min"].exists)
+        XCTAssertTrue(app.staticTexts["Last 4 weeks"].exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "coach-client-progress"
+        shot.lifetime = .keepAlways
+        add(shot)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+    }
+
     private func todayCell(_ habit: String) -> String {
         let formatter = DateFormatter()
         formatter.setLocalizedDateFormatFromTemplate("EEEE")
