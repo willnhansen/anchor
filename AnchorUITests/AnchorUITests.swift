@@ -39,4 +39,22 @@ final class AnchorUITests: XCTestCase {
         app.buttons["previewEmail"].tap()
         XCTAssertTrue(app.navigationBars["Email preview"].waitForExistence(timeout: 3))
     }
+
+    /// #21: every habit serves a value, so a value that still has habits can't be deleted.
+    func testValueWithHabitsCannotBeDeleted() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitesting"]
+        app.launch()
+        app.buttons["loadSampleData"].tap()
+        XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Values"].tap()
+        let health = app.cells.containing(.staticText, identifier: "Health").firstMatch
+        XCTAssertTrue(health.waitForExistence(timeout: 5))
+        health.swipeLeft()
+        app.buttons["Delete"].tap()
+        XCTAssertTrue(app.alerts["Can't delete yet"].waitForExistence(timeout: 5))
+        app.alerts.buttons["OK"].tap()
+        XCTAssertTrue(health.exists, "Health and its habits are still there")
+    }
 }

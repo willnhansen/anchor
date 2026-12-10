@@ -13,6 +13,7 @@ struct ValuesView: View {
     @State private var renaming: PersonalValue?
     @State private var renameText = ""
     @State private var confirmingReset = false
+    @State private var blockedDelete: String?
 
     private let maxValues = 5
 
@@ -26,7 +27,7 @@ struct ValuesView: View {
                     }
                     .onDelete(perform: delete)
                 } footer: {
-                    Text("Aim for 3–5. Deleting a value keeps its habits, untagged.")
+                    Text("Aim for 3–5. To delete a value, first move its habits to another value or delete them.")
                 }
 
                 if values.count < maxValues {
@@ -65,6 +66,12 @@ struct ValuesView: View {
                     renaming = nil
                 }
                 Button("Cancel", role: .cancel) { renaming = nil }
+            }
+            .alert("Can't delete yet", isPresented: Binding(get: { blockedDelete != nil },
+                                                           set: { if !$0 { blockedDelete = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(blockedDelete ?? "")
             }
             .confirmationDialog("Erase all data and start over?", isPresented: $confirmingReset, titleVisibility: .visible) {
                 Button("Erase everything", role: .destructive) { SampleData.deleteAll(in: context) }
@@ -134,6 +141,13 @@ struct ValuesView: View {
     private func delete(at offsets: IndexSet) {
         // Keep at least one value; with zero the app returns to onboarding.
         guard values.count - offsets.count >= 1 else { return }
+        // Every habit serves a value (#21), so a value with habits can't be deleted out from under them.
+        if let busy = offsets.map({ values[$0] }).first(where: { !$0.activeHabits.isEmpty }) {
+            let count = busy.activeHabits.count
+            blockedDelete = "\(busy.label) still has \(count) habit\(count == 1 ? "" : "s"). "
+                + "Move \(count == 1 ? "it" : "them") to another value or delete \(count == 1 ? "it" : "them") first."
+            return
+        }
         for index in offsets {
             SyncTombstone.record(values[index], in: context)
             context.delete(values[index])
