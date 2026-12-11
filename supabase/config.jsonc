@@ -282,6 +282,15 @@
       //   "sender_name": "Admin"
       // },
 
+      // Password reset sends a 6-digit code the app asks for (no deep link needed).
+      // Same template goes in the hosted dashboard: Auth > Email Templates > Reset Password.
+      "template": {
+        "recovery": {
+          "subject": "Your Anchor password reset code",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
+
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

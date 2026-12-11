@@ -17,11 +17,13 @@
 		39EFA7D0513AA49F1A401824 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229E311DDBB79C3FB2974354 /* TasksView.swift */; };
 		3B6A1BA8FDBD9FAFA9705081 /* BackendE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8143D31839F0B5874347D83F /* BackendE2ETests.swift */; };
 		3F185DDD19465D82D1B0CC06 /* CoachView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C4FC7F6973D1870E6F06912 /* CoachView.swift */; };
+		43B3945059911297754ABCA3 /* SignInForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6EE33140205807B4A8D8AC /* SignInForm.swift */; };
 		4B75971E61943C640CE2482A /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5839CF8C9F94A9DBF8AC949 /* ScreenshotTests.swift */; };
 		64D61DB1B73A2378C6801D1B /* SyncService+Pull.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1007D5BCC74B1319E34505 /* SyncService+Pull.swift */; };
 		6C5F5EEC9B067C4D907E9688 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 65841B3918F38D4905F7E008 /* Supabase */; };
 		92E4FE10803BE510ABDF0E33 /* AccountCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429FA93F72BFFC2D6215553A /* AccountCard.swift */; };
 		B8D9A4CD82DF30378D1DFA5F /* WeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25DC458C974E7F069075CCDF /* WeekView.swift */; };
+		BC045EBDD4C01907803EE931 /* AccountE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30824F13C1846F1EF0BB76F /* AccountE2ETests.swift */; };
 		CCE8D82B1F37FCF7A80122FC /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E23EA23C735A7873EB054F /* SampleData.swift */; };
 		CE8719FD777E92B92C62FCA7 /* Backend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09FC0185D6609677AA4F64DE /* Backend.swift */; };
 		CF1F0D17330D4F258E944439 /* CoachingSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9854A2A2BE59E208BC44E433 /* CoachingSection.swift */; };
@@ -71,11 +73,13 @@
 		A0B81F82FD87ED8B5A6B88F7 /* ClientProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClientProgressView.swift; sourceTree = "<group>"; };
 		A127533E77F95E9CF4E9CB72 /* AnchorCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AnchorCore; path = Packages/AnchorCore; sourceTree = SOURCE_ROOT; };
 		AC1007D5BCC74B1319E34505 /* SyncService+Pull.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SyncService+Pull.swift"; sourceTree = "<group>"; };
+		B30824F13C1846F1EF0BB76F /* AccountE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountE2ETests.swift; sourceTree = "<group>"; };
 		B97357122DFF5839363222FE /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		C1E23EA23C735A7873EB054F /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		C5974CB8965D77703222C935 /* TaskCalendarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskCalendarTests.swift; sourceTree = "<group>"; };
 		D011F62F1E4C13A70E36456E /* HabitEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitEditorView.swift; sourceTree = "<group>"; };
 		D5839CF8C9F94A9DBF8AC949 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
+		DB6EE33140205807B4A8D8AC /* SignInForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInForm.swift; sourceTree = "<group>"; };
 		E3F2E76BA41D4B625D4E9120 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -123,6 +127,7 @@
 		1C754F144742837FC80A370B /* AnchorUITests */ = {
 			isa = PBXGroup;
 			children = (
+				B30824F13C1846F1EF0BB76F /* AccountE2ETests.swift */,
 				8E52F2DA77F3E408F2408CBC /* AnchorUITests.swift */,
 				8143D31839F0B5874347D83F /* BackendE2ETests.swift */,
 				D5839CF8C9F94A9DBF8AC949 /* ScreenshotTests.swift */,
@@ -190,6 +195,7 @@
 				A0B81F82FD87ED8B5A6B88F7 /* ClientProgressView.swift */,
 				9854A2A2BE59E208BC44E433 /* CoachingSection.swift */,
 				5C4FC7F6973D1870E6F06912 /* CoachView.swift */,
+				DB6EE33140205807B4A8D8AC /* SignInForm.swift */,
 			);
 			path = Coach;
 			sourceTree = "<group>";
@@ -357,6 +363,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC045EBDD4C01907803EE931 /* AccountE2ETests.swift in Sources */,
 				2001EE370C11FA8EED64D693 /* AnchorUITests.swift in Sources */,
 				3B6A1BA8FDBD9FAFA9705081 /* BackendE2ETests.swift in Sources */,
 				4B75971E61943C640CE2482A /* ScreenshotTests.swift in Sources */,
@@ -380,6 +387,7 @@
 				D2B1BA98A6429913DD1A171D /* Models.swift in Sources */,
 				2572C4D3A48DA13449472214 /* OnboardingView.swift in Sources */,
 				CCE8D82B1F37FCF7A80122FC /* SampleData.swift in Sources */,
+				43B3945059911297754ABCA3 /* SignInForm.swift in Sources */,
 				358872DE4FE2FB2336D92AE3 /* SyncService+Coach.swift in Sources */,
 				64D61DB1B73A2378C6801D1B /* SyncService+Pull.swift in Sources */,
 				E96F650BDAB6DB24569FCF0D /* SyncService.swift in Sources */,
