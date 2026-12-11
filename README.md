@@ -14,7 +14,7 @@ See [docs/proposal.md](docs/proposal.md) and [docs/spec.md](docs/spec.md).
 | Habit history: month calendar (tap a past day to fix it), current and best streak, last 30 days | ✅ |
 | Habit reminders: local notifications only on days the habit is still due | ✅ |
 | Archive a habit without losing its history, restore it, reorder your habits | ✅ |
-| Values with an icon, colour and a one-line "why it matters", shown on your week and in reminders | ✅ |
+| Values with an icon, colour and a one-line "why it matters", shown on the Values tab and in reminders | ✅ |
 | Tasks with due dates, kept in step with Calendar both ways: edit, tick or delete in either app | ✅ |
 | Coach: invite code, permissions, simulated accept, revoke, "what your coach sees" | ✅ local only |
 | Lapse demo: simulate quiet days, preview the coach's alert email | ✅ local only, nothing is sent |

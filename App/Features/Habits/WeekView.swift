@@ -310,9 +310,6 @@ private struct ValueSummary: View {
                             .foregroundStyle(.secondary)
                     }
                     ProgressBar(fraction: completion.fraction, color: color)
-                    if let why = value.why, !why.isEmpty {
-                        Text(why).font(.caption).foregroundStyle(.secondary).italic()
-                    }
                 }
             }
         }
