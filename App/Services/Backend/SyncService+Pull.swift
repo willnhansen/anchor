@@ -43,6 +43,7 @@ extension SyncService {
         value.symbol = row.symbol
         value.colorIndex = row.colorIndex
         value.sortOrder = row.sortOrder
+        value.why = row.why
         value.syncedFingerprint = row.fingerprint
     }
 
@@ -86,6 +87,7 @@ extension SyncService {
         habit.startDayKey = row.startDay
         habit.sortOrder = row.sortOrder
         habit.isArchived = row.isArchived
+        habit.weeklyTarget = row.weeklyTarget
         habit.syncedFingerprint = row.fingerprint
     }
 

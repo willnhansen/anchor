@@ -1,0 +1,81 @@
+import XCTest
+
+/// Habit depth: history, "N times a week" goals, archive/restore, and a value's "why".
+final class HabitsTests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    private func launchWithSample() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitesting"]
+        app.launch()
+        app.buttons["loadSampleData"].tap()
+        XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
+        return app
+    }
+
+    func testWeeklyGoalHistoryAndArchive() {
+        let app = launchWithSample()
+        let habit = "Move for 30 min"
+
+        // History opens from the habit name.
+        app.buttons["habitTitle-\(habit)"].tap()
+        XCTAssertTrue(app.staticTexts["statBest"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["statRecent"].exists)
+
+        // Switch to "4 times a week".
+        app.buttons["editHabit"].tap()
+        app.segmentedControls["habitFrequency"].buttons["Per week"].tap()
+        let stepper = app.steppers["weeklyTarget"]
+        XCTAssertTrue(stepper.waitForExistence(timeout: 3))
+        stepper.buttons.element(boundBy: 1).tap()
+        XCTAssertTrue(app.staticTexts["4 times a week"].exists)
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.staticTexts["Streak (weeks)"].waitForExistence(timeout: 5)
+                      || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'weeks'")).firstMatch.exists)
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let chip = app.staticTexts["weeklyProgress-\(habit)"]
+        XCTAssertTrue(chip.waitForExistence(timeout: 5))
+        XCTAssertTrue(chip.label.hasSuffix("/4 this week"), chip.label)
+
+        // Archive hides it from the week; Manage brings it back.
+        app.buttons["habitTitle-\(habit)"].press(forDuration: 1)
+        app.buttons["Edit"].tap()
+        app.buttons["archiveHabit"].tap()
+        XCTAssertTrue(app.buttons["habitTitle-\(habit)"].waitForNonExistence(timeout: 5))
+
+        app.buttons["manageHabits"].tap()
+        let restore = app.buttons["restore-\(habit)"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 5))
+        restore.tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["habitTitle-\(habit)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["weeklyProgress-\(habit)"].exists, "goal survives archive and restore")
+    }
+
+    func testValueWhyShowsOnWeek() {
+        let app = launchWithSample()
+        let why = "So I have energy for the people I love"
+
+        app.tabBars.buttons["Values"].tap()
+        let health = app.descendants(matching: .any)["valueRow-Health"].firstMatch
+        XCTAssertTrue(health.waitForExistence(timeout: 5))
+        health.tap()
+        let field = app.textViews["valueWhy"].exists ? app.textViews["valueWhy"] : app.textFields["valueWhy"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(why)
+        app.buttons["heart.fill"].firstMatch.tap()
+        app.buttons["saveValue"].tap()
+        let mentionsWhy = NSPredicate(format: "label CONTAINS %@", why)
+        XCTAssertTrue(app.descendants(matching: .any).matching(mentionsWhy).firstMatch.waitForExistence(timeout: 5),
+                      "why shows on the Values list")
+
+        app.tabBars.buttons["Week"].tap()
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any).matching(mentionsWhy).firstMatch.waitForExistence(timeout: 5),
+                      "why shows in By value")
+    }
+}

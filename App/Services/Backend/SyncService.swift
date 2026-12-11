@@ -123,6 +123,7 @@ final class SyncService {
         do {
             let morePending = try await run(client, owner: owner)
             status = .synced(.now)
+            ReminderScheduler.shared.reschedule(in: context)
             if morePending || rerun {
                 rerun = false
                 schedule(after: .seconds(1))

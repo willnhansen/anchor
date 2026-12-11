@@ -13,6 +13,8 @@ struct WeekView: View {
 
     @State private var weekOffset = 0
     @State private var editor: HabitEditorTarget?
+    @State private var detail: Habit?
+    @State private var managing = false
 
     private var today: DayKey { .today(calendar: calendar) }
     private var days: [DayKey] { WeekCalendar.week(offset: weekOffset, from: today, calendar: calendar) }
@@ -32,8 +34,11 @@ struct WeekView: View {
                             habit.toggle(on: day, in: context)
                             // Persist now (and let sync see it) rather than waiting for autosave.
                             try? context.save()
+                            ReminderScheduler.shared.reschedule(in: context)
                         } onEdit: { habit in
                             editor = .edit(habit)
+                        } onOpen: { habit in
+                            detail = habit
                         }
                         ValueSummary(values: values, snapshots: snapshots, days: days)
                     }
@@ -43,6 +48,10 @@ struct WeekView: View {
             }
             .navigationTitle(weekOffset == 0 ? "This week" : "Week of \(days[0].date(in: calendar).formatted(.dateTime.month().day()))")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Manage") { managing = true }
+                        .accessibilityIdentifier("manageHabits")
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         editor = .new
@@ -54,6 +63,10 @@ struct WeekView: View {
             }
             .sheet(item: $editor) { target in
                 HabitEditorView(target: target)
+            }
+            .sheet(isPresented: $managing) { ManageHabitsView() }
+            .navigationDestination(item: $detail) { habit in
+                HabitDetailView(habit: habit)
             }
         }
     }
@@ -127,14 +140,16 @@ private struct HabitGrid: View {
     let habits: [Habit]
     let onToggle: (Habit, DayKey) -> Void
     let onEdit: (Habit) -> Void
+    let onOpen: (Habit) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             dayHeader
                 .padding(.bottom, 8)
             ForEach(habits) { habit in
-                HabitRow(habit: habit, days: days, today: today, onToggle: onToggle, onEdit: { onEdit(habit) })
+                HabitRow(habit: habit, days: days, today: today, onToggle: onToggle, onOpen: { onOpen(habit) })
                     .contextMenu {
+                        Button("History", systemImage: "calendar") { onOpen(habit) }
                         Button("Edit", systemImage: "pencil") { onEdit(habit) }
                     }
                 if habit.id != habits.last?.id {
@@ -171,14 +186,15 @@ private struct HabitRow: View {
     let days: [DayKey]
     let today: DayKey
     let onToggle: (Habit, DayKey) -> Void
-    let onEdit: () -> Void
+    let onOpen: () -> Void
 
     var body: some View {
         let color = ValuePalette.color(for: habit.value)
-        let streak = ProgressCalculator.currentStreak(for: habit.snapshot, today: today, calendar: calendar)
+        let snapshot = habit.snapshot
+        let streak = ProgressCalculator.currentStreak(for: snapshot, today: today, calendar: calendar)
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Button(action: onEdit) {
+                Button(action: onOpen) {
                     HStack(spacing: 6) {
                         Image(systemName: habit.value?.symbol ?? "circle")
                             .font(.caption)
@@ -188,10 +204,20 @@ private struct HabitRow: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Edit habit")
+                .accessibilityHint("Show history")
+                .accessibilityIdentifier("habitTitle-\(habit.name)")
                 Spacer()
+                if let target = habit.weeklyTarget, let first = days.first {
+                    let done = ProgressCalculator.doneInWeek(snapshot, weekStart: first, calendar: calendar)
+                    Text("\(min(done, target))/\(target) this week")
+                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(done >= target ? color : .secondary)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Capsule().fill(color.opacity(done >= target ? 0.15 : 0.08)))
+                        .accessibilityIdentifier("weeklyProgress-\(habit.name)")
+                }
                 if streak >= 2 {
-                    Label("\(streak)", systemImage: "flame.fill")
+                    Label(habit.weeklyTarget == nil ? "\(streak)" : "\(streak)w", systemImage: "flame.fill")
                         .font(.caption.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.orange)
                         .labelStyle(.titleAndIcon)
@@ -212,6 +238,11 @@ private struct HabitRow: View {
     }
 
     private func cellState(_ day: DayKey) -> CheckCell.State {
+        if habit.weeklyTarget != nil {
+            // Any day counts toward the weekly goal, so nothing is "missed" on its own.
+            if day > today || day < habit.startDay { return day > today ? .future : .off }
+            return habit.isCompleted(on: day) ? .done : (day == today ? .open : .missed)
+        }
         let scheduled = day >= habit.startDay && habit.recurrence.isScheduled(on: day, calendar: calendar)
         if day > today { return scheduled ? .future : .off }
         if !scheduled { return habit.isCompleted(on: day) ? .done : .off }
@@ -278,6 +309,9 @@ private struct ValueSummary: View {
                             .foregroundStyle(.secondary)
                     }
                     ProgressBar(fraction: completion.fraction, color: color)
+                    if let why = value.why, !why.isEmpty {
+                        Text(why).font(.caption).foregroundStyle(.secondary).italic()
+                    }
                 }
             }
         }
