@@ -29,6 +29,7 @@ struct HabitEditorView: View {
     @State private var customDays: Set<Int> = Set(2...6)
     @State private var weeklyTarget = 3
     @State private var startDate = Date.now
+    @State private var shareWithCoach = true
     @State private var remind = false
     @State private var reminderTime = Self.defaultReminderTime
     @State private var confirmingDelete = false
@@ -99,6 +100,11 @@ struct HabitEditorView: View {
                             .accessibilityIdentifier("habitStart")
                     } header: {
                         Text("How often")
+                    }
+
+                    Section {
+                        Toggle("Coach can see this habit", isOn: $shareWithCoach)
+                            .accessibilityIdentifier("habitShareWithCoach")
                     }
 
                     Section {
@@ -203,6 +209,7 @@ struct HabitEditorView: View {
         name = habit.name
         value = habit.value
         startDate = habit.startDay.date(in: calendar)
+        shareWithCoach = habit.sharedWithCoach
         if let minutes = habit.reminderMinutes {
             remind = true
             reminderTime = calendar.date(from: DateComponents(hour: minutes / 60, minute: minutes % 60)) ?? reminderTime
@@ -246,6 +253,7 @@ struct HabitEditorView: View {
             context.insert(habit)
         }
         habit.weeklyTarget = target
+        habit.sharedWithCoach = shareWithCoach
         habit.reminderMinutes = minutes
         try? context.save()
         ReminderScheduler.shared.reschedule(in: context, askPermission: minutes != nil)

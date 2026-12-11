@@ -77,6 +77,11 @@ struct ManageHabitsView: View {
                 Text(habit.goalSummary(calendar: calendar)).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
+            if !habit.sharedWithCoach {
+                Image(systemName: "eye.slash")
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("Hidden from coach")
+            }
             if habit.isArchived {
                 Button("Restore") { restore(habit) }
                     .buttonStyle(.bordered)

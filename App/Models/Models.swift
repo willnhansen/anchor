@@ -60,6 +60,8 @@ final class Habit {
     var weeklyTarget: Int?
     /// Daily reminder time in minutes after midnight; nil = no reminder. Stays on this device.
     var reminderMinutes: Int?
+    /// Whether a coach who can view progress sees this habit and its check-ins. The server enforces it too.
+    var sharedWithCoach: Bool = true
 
     @Relationship(deleteRule: .cascade, inverse: \CheckIn.habit)
     var checkIns: [CheckIn] = []

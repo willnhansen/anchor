@@ -132,11 +132,14 @@ struct HabitRecord: Codable, Equatable {
     var sortOrder: Int
     var isArchived: Bool
     var weeklyTarget: Int?
+    /// Nil from older servers or partial selects; treated as shared.
+    var sharedWithCoach: Bool?
     var updatedAt: Date
 
     enum CodingKeys: String, CodingKey {
         case id, name
         case weeklyTarget = "weekly_target"
+        case sharedWithCoach = "shared_with_coach"
         case valueID = "value_id"
         case scheduledWeekdays = "scheduled_weekdays"
         case startDay = "start_day"
@@ -154,6 +157,7 @@ struct HabitRecord: Codable, Equatable {
         sortOrder = habit.sortOrder
         isArchived = habit.isArchived
         weeklyTarget = habit.weeklyTarget
+        sharedWithCoach = habit.sharedWithCoach
         self.updatedAt = updatedAt
     }
 
@@ -168,12 +172,15 @@ struct HabitRecord: Codable, Equatable {
         try container.encode(sortOrder, forKey: .sortOrder)
         try container.encode(isArchived, forKey: .isArchived)
         try container.encode(weeklyTarget, forKey: .weeklyTarget)
+        try container.encode(sharedWithCoach ?? true, forKey: .sharedWithCoach)
         try container.encode(updatedAt, forKey: .updatedAt)
     }
 
+    /// Hidden habits add a marker; shared ones keep the fingerprint they had before visibility existed.
     var fingerprint: String {
-        SyncFingerprint.make(name, valueID?.uuidString ?? "-", scheduledWeekdays.sorted(), startDay, sortOrder,
-                             isArchived, weeklyTarget.map(String.init) ?? "-")
+        let base = SyncFingerprint.make(name, valueID?.uuidString ?? "-", scheduledWeekdays.sorted(), startDay, sortOrder,
+                                        isArchived, weeklyTarget.map(String.init) ?? "-")
+        return sharedWithCoach == false ? SyncFingerprint.make(base, "hidden") : base
     }
 }
 
