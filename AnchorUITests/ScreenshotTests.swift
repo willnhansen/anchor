@@ -66,4 +66,33 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Email preview"].waitForExistence(timeout: 3))
         snap(app, "12-lapse-email")
     }
+
+    /// The Values list with the longest allowed why (140 characters) and a short one.
+    func testValuesWhyLengths() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitesting"]
+        app.launch()
+        app.buttons["loadSampleData"].tap()
+        XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Values"].tap()
+
+        let long = "So I have the energy to keep up with my kids, sleep well, and still feel strong "
+            + "enough to say yes to long hikes with my friends each summer."
+        XCTAssertEqual(long.count, 140)
+        setWhy(app, value: "Health", to: long)
+        setWhy(app, value: "Learning", to: "Stay curious.")
+        let mentions = NSPredicate(format: "label CONTAINS %@", long)
+        XCTAssertTrue(app.descendants(matching: .any).matching(mentions).firstMatch.waitForExistence(timeout: 5))
+        snap(app, "14-values-why")
+    }
+
+    private func setWhy(_ app: XCUIApplication, value: String, to text: String) {
+        app.descendants(matching: .any)["valueRow-\(value)"].firstMatch.tap()
+        let field = app.textViews["valueWhy"].exists ? app.textViews["valueWhy"] : app.textFields["valueWhy"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(text)
+        app.buttons["saveValue"].tap()
+        XCTAssertTrue(app.navigationBars["Your values"].waitForExistence(timeout: 5))
+    }
 }
