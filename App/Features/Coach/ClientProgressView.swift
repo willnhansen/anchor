@@ -207,7 +207,7 @@ private struct HabitWeekRow: View {
         ForEach(week, id: \.self) { day in
             dayMark(day).frame(width: 18, height: 18)
         }
-        Text("\(streak)").monospacedDigit().font(.subheadline)
+        Text(habit.isFlexible ? "\(streak)w" : "\(streak)").monospacedDigit().font(.subheadline)
             .frame(width: 44, alignment: .trailing)
             .foregroundStyle(.secondary)
     }
@@ -223,6 +223,9 @@ private struct HabitWeekRow: View {
             Circle().fill(.secondary.opacity(0.15)).frame(width: 6, height: 6)
         } else if day > today {
             Circle().strokeBorder(.secondary.opacity(0.3), lineWidth: 1.5)
+        } else if habit.isFlexible {
+            // "N a week" habits have no fixed days, so an empty day isn't a miss.
+            Circle().strokeBorder(day == today ? color : .secondary.opacity(0.3), lineWidth: 1.5)
         } else {
             // Scheduled and missed (or today, not yet done).
             Circle().strokeBorder(day == today ? color : .orange.opacity(0.8), lineWidth: 1.5)

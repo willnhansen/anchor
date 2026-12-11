@@ -88,10 +88,11 @@ struct ValueRecord: Codable, Equatable {
     var symbol: String
     var colorIndex: Int
     var sortOrder: Int
+    var why: String?
     var updatedAt: Date
 
     enum CodingKeys: String, CodingKey {
-        case id, label, symbol
+        case id, label, symbol, why
         case colorIndex = "color_index"
         case sortOrder = "sort_order"
         case updatedAt = "updated_at"
@@ -103,10 +104,23 @@ struct ValueRecord: Codable, Equatable {
         symbol = value.symbol
         colorIndex = value.colorIndex
         sortOrder = value.sortOrder
+        why = value.why
         self.updatedAt = updatedAt
     }
 
-    var fingerprint: String { SyncFingerprint.make(label, symbol, colorIndex, sortOrder) }
+    /// Always encode why, so clearing it sends an explicit null.
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(label, forKey: .label)
+        try container.encode(symbol, forKey: .symbol)
+        try container.encode(colorIndex, forKey: .colorIndex)
+        try container.encode(sortOrder, forKey: .sortOrder)
+        try container.encode(why, forKey: .why)
+        try container.encode(updatedAt, forKey: .updatedAt)
+    }
+
+    var fingerprint: String { SyncFingerprint.make(label, symbol, colorIndex, sortOrder, why ?? "-") }
 }
 
 struct HabitRecord: Codable, Equatable {
@@ -117,10 +131,12 @@ struct HabitRecord: Codable, Equatable {
     var startDay: String
     var sortOrder: Int
     var isArchived: Bool
+    var weeklyTarget: Int?
     var updatedAt: Date
 
     enum CodingKeys: String, CodingKey {
         case id, name
+        case weeklyTarget = "weekly_target"
         case valueID = "value_id"
         case scheduledWeekdays = "scheduled_weekdays"
         case startDay = "start_day"
@@ -137,6 +153,7 @@ struct HabitRecord: Codable, Equatable {
         startDay = habit.startDayKey
         sortOrder = habit.sortOrder
         isArchived = habit.isArchived
+        weeklyTarget = habit.weeklyTarget
         self.updatedAt = updatedAt
     }
 
@@ -150,11 +167,13 @@ struct HabitRecord: Codable, Equatable {
         try container.encode(startDay, forKey: .startDay)
         try container.encode(sortOrder, forKey: .sortOrder)
         try container.encode(isArchived, forKey: .isArchived)
+        try container.encode(weeklyTarget, forKey: .weeklyTarget)
         try container.encode(updatedAt, forKey: .updatedAt)
     }
 
     var fingerprint: String {
-        SyncFingerprint.make(name, valueID?.uuidString ?? "-", scheduledWeekdays.sorted(), startDay, sortOrder, isArchived)
+        SyncFingerprint.make(name, valueID?.uuidString ?? "-", scheduledWeekdays.sorted(), startDay, sortOrder,
+                             isArchived, weeklyTarget.map(String.init) ?? "-")
     }
 }
 

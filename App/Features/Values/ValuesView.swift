@@ -10,8 +10,7 @@ struct ValuesView: View {
     @Query(sort: \PersonalValue.sortOrder) private var values: [PersonalValue]
 
     @State private var newValue = ""
-    @State private var renaming: PersonalValue?
-    @State private var renameText = ""
+    @State private var editing: PersonalValue?
     @State private var confirmingReset = false
     @State private var blockedDelete: String?
 
@@ -27,7 +26,8 @@ struct ValuesView: View {
                     }
                     .onDelete(perform: delete)
                 } footer: {
-                    Text("Aim for 3–5. To delete a value, first move its habits to another value or delete them.")
+                    Text("Aim for 3–5. Tap a value to change its icon, colour, or why it matters. "
+                         + "To delete a value, first move its habits to another value or delete them.")
                 }
 
                 if values.count < maxValues {
@@ -55,17 +55,8 @@ struct ValuesView: View {
                     }
                 }
             }
-            .alert("Rename value", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-                TextField("Name", text: $renameText)
-                Button("Save") {
-                    let trimmed = renameText.trimmingCharacters(in: .whitespaces)
-                    if let value = renaming, !trimmed.isEmpty {
-                        value.label = trimmed
-                        value.needsSync = true
-                    }
-                    renaming = nil
-                }
-                Button("Cancel", role: .cancel) { renaming = nil }
+            .sheet(item: $editing) { value in
+                ValueEditorView(value: value)
             }
             .alert("Can't delete yet", isPresented: Binding(get: { blockedDelete != nil },
                                                            set: { if !$0 { blockedDelete = nil } })) {
@@ -92,6 +83,9 @@ struct ValuesView: View {
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(value.label).font(.headline)
+                    if let why = value.why, !why.isEmpty {
+                        Text(why).font(.caption).italic().foregroundStyle(.secondary).lineLimit(2)
+                    }
                     Text(habits.isEmpty ? "No habits yet" : "\(completion.label) check-ins this week")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -109,7 +103,7 @@ struct ValuesView: View {
                         HStack {
                             Text(habit.name)
                             Spacer()
-                            Text(habit.recurrence.summary(calendar: calendar)).foregroundStyle(.secondary)
+                            Text(habit.goalSummary(calendar: calendar)).foregroundStyle(.secondary)
                         }
                         .font(.subheadline)
                     }
@@ -119,11 +113,12 @@ struct ValuesView: View {
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
+        .onTapGesture { editing = value }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Edit value")
+        .accessibilityIdentifier("valueRow-\(value.label)")
         .contextMenu {
-            Button("Rename", systemImage: "pencil") {
-                renameText = value.label
-                renaming = value
-            }
+            Button("Edit", systemImage: "pencil") { editing = value }
         }
     }
 

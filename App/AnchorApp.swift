@@ -44,6 +44,7 @@ struct RootView: View {
     @Environment(AccountStore.self) private var account
     @Environment(SyncService.self) private var sync
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
     @Query private var values: [PersonalValue]
     @AppStorage("coachOnly") private var coachOnly = false
 
@@ -59,7 +60,10 @@ struct RootView: View {
         }
         .onChange(of: account.userID, initial: true) { _, id in sync.accountChanged(to: id) }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { sync.schedule(after: .zero) }
+            if phase == .active {
+                sync.schedule(after: .zero)
+                ReminderScheduler.shared.reschedule(in: modelContext)
+            }
         }
     }
 }
