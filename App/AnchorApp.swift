@@ -13,7 +13,7 @@ struct AnchorApp: App {
         let inMemory = args.contains("-demo") || args.contains("-uitesting")
         if args.contains("-uitesting") {
             // Each UI test launch starts like a fresh install (the Keychain session aside).
-            for key in ["coachOnly", "userDisplayName", "syncAccountID", CalendarService.calendarKey] {
+            for key in ["coachOnly", "skippedValues", "userDisplayName", "syncAccountID", CalendarService.calendarKey] {
                 UserDefaults.standard.removeObject(forKey: key)
             }
         }
@@ -60,10 +60,12 @@ struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var values: [PersonalValue]
     @AppStorage("coachOnly") private var coachOnly = false
+    /// Set when onboarding is finished with no values; they can be added later from the Values tab.
+    @AppStorage("skippedValues") private var skippedValues = false
 
     var body: some View {
         Group {
-            if !values.isEmpty {
+            if !values.isEmpty || skippedValues {
                 MainTabView()
             } else if coachOnly {
                 CoachOnlyHomeView()

@@ -5,13 +5,25 @@ enum ValueEditorTarget: Identifiable {
     /// A new value with a starting colour (the first one not yet used) and its place in the list.
     case new(colorIndex: Int, sortOrder: Int)
     case edit(PersonalValue)
+    /// Onboarding: fill in a value but hand it back instead of saving, so nothing is stored until the user finishes.
+    case draft(colorIndex: Int, onSave: (ValueDraft) -> Void)
 
     var id: String {
         switch self {
         case .new: "new"
         case .edit(let value): value.id.uuidString
+        case .draft: "draft"
         }
     }
+}
+
+/// A value filled in during onboarding, not yet saved.
+struct ValueDraft: Identifiable, Equatable {
+    let id = UUID()
+    var label: String
+    var symbol: String
+    var colorIndex: Int
+    var why: String?
 }
 
 /// Add a value, or edit one's name, icon, colour and the one line on why it matters.
@@ -128,13 +140,13 @@ struct ValueEditorView: View {
     }
 
     private var isNew: Bool {
-        if case .new = target { return true }
-        return false
+        if case .edit = target { return false }
+        return true
     }
 
     private func load() {
         switch target {
-        case .new(let color, _):
+        case .new(let color, _), .draft(let color, _):
             symbol = "star.fill"
             colorIndex = color
         case .edit(let value):
@@ -147,6 +159,12 @@ struct ValueEditorView: View {
 
     private func save() {
         let trimmedWhy = why.trimmingCharacters(in: .whitespacesAndNewlines)
+        if case .draft(_, let onSave) = target {
+            onSave(ValueDraft(label: trimmedLabel, symbol: symbol, colorIndex: colorIndex,
+                              why: trimmedWhy.isEmpty ? nil : trimmedWhy))
+            dismiss()
+            return
+        }
         let value: PersonalValue
         switch target {
         case .new(_, let sortOrder):
@@ -154,6 +172,8 @@ struct ValueEditorView: View {
             context.insert(value)
         case .edit(let existing):
             value = existing
+        case .draft:
+            return
         }
         value.label = trimmedLabel
         value.symbol = symbol
