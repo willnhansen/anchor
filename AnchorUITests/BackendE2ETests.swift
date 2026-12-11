@@ -244,7 +244,7 @@ final class BackendE2ETests: XCTestCase {
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uitesting", "-backend"]
+        app.launchArguments = ["-uitesting", "-backend", "-noSampleCoach"]
         app.launch()
         return app
     }

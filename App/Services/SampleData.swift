@@ -5,11 +5,11 @@ import AnchorCore
 /// Seeds a realistic two-week history so the demo has something to show.
 enum SampleData {
     @MainActor
-    /// `includeCoach` adds an already-active sample coach (on this device only, never synced).
-    /// UI tests leave it out so they can walk through inviting one.
+    /// The full demo: values, habits with history, tasks, and an already-active sample coach
+    /// (on this device only, never synced). UI tests that walk through inviting a coach pass `-noSampleCoach`.
     static func load(
         into context: ModelContext, calendar: Calendar = .current, today: DayKey? = nil,
-        includeCoach: Bool = !ProcessInfo.processInfo.arguments.contains("-uitesting")
+        includeCoach: Bool = !ProcessInfo.processInfo.arguments.contains("-noSampleCoach")
     ) {
         let today = today ?? .today(calendar: calendar)
 

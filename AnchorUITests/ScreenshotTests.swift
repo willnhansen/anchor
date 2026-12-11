@@ -22,6 +22,15 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Choose my values"].tap()
         for value in ["Health", "Learning", "Rest"] { app.buttons[value].tap() }
         snap(app, "01-onboarding-values")
+        app.buttons["addOwnValue"].tap()
+        let name = app.textFields["valueLabel"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Craftsmanship")
+        snap(app, "01a-onboarding-own")
+        app.buttons["saveValue"].tap()
+        XCTAssertTrue(app.buttons["Craftsmanship"].waitForExistence(timeout: 5), "the custom value joins the picks")
+        app.buttons["Craftsmanship"].tap()
         app.buttons["Continue with 3"].tap()
         XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
         snap(app, "01b-week-empty")
@@ -41,7 +50,7 @@ final class ScreenshotTests: XCTestCase {
 
     func testDemoWalkthrough() {
         let app = XCUIApplication()
-        app.launchArguments = ["-uitesting"]
+        app.launchArguments = ["-uitesting", "-noSampleCoach"]
         app.launch()
         app.buttons["loadSampleData"].tap()
         XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
