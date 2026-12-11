@@ -14,7 +14,10 @@ struct CoachView: View {
     @Query(sort: \CoachLink.createdAt, order: .reverse) private var links: [CoachLink]
     @State private var inviting = false
 
-    private var current: CoachLink? { links.first { $0.status != .revoked } }
+    /// Server-created links belong to an account, so they're hidden while signed out.
+    private var current: CoachLink? {
+        links.first { $0.status != .revoked && (account.isSignedIn || $0.remoteID == nil) }
+    }
 
     var body: some View {
         NavigationStack {
@@ -59,7 +62,7 @@ struct CoachView: View {
                 .font(.system(size: 44))
                 .foregroundStyle(.tint)
             Text("Add someone in your corner").font(.title3.bold())
-            Text("A coach, mentor, or friend can see your weekly progress and gets an email if you go quiet. "
+            Text("A coach, mentor, or friend can see your weekly progress and is alerted if you go quiet. "
                  + "You choose what they see, and you can revoke access any time.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -119,7 +122,7 @@ private struct InviteCoachSheet: View {
                 }
                 Section {
                     Toggle("See weekly progress", isOn: $canViewProgress)
-                    Toggle("Email me lapse alerts", isOn: $lapseAlerts)
+                    Toggle("Alert them if I go quiet", isOn: $lapseAlerts)
                     if lapseAlerts {
                         Stepper("Alert after \(threshold) quiet day\(threshold == 1 ? "" : "s")",
                                 value: $threshold, in: 1...7)
@@ -283,7 +286,8 @@ private struct ActiveCoachSection: View {
     }
 }
 
-/// Mirrors what `GET /functions/v1/client-progress` will return to the coach.
+/// What the coach sees, computed from local data with the same rules as their dashboard
+/// (`coached_clients()` + ClientProgressView).
 private struct CoachPreview: View {
     @Environment(\.calendar) private var calendar
     let link: CoachLink
@@ -382,7 +386,9 @@ private struct CoachPreview: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("lapseSimulation")
-            if let email = LapseEmailComposer.compose(status: status, clientName: userName, coachName: link.coachName) {
+            // Lapse emails (#19) aren't sent yet, so only the offline demo offers a preview.
+            if !Backend.isConfigured,
+               let email = LapseEmailComposer.compose(status: status, clientName: userName, coachName: link.coachName) {
                 Button {
                     previewingEmail = email
                 } label: {
@@ -402,16 +408,16 @@ private struct CoachPreview: View {
     private func lapseRow(_ status: LapseStatus) -> some View {
         switch status {
         case .onTrack:
-            Label("On track. No alert will be sent.", systemImage: "checkmark.seal.fill")
+            Label("On track. Nothing to flag.", systemImage: "checkmark.seal.fill")
                 .foregroundStyle(.green)
                 .font(.subheadline)
         case .lapsed(let days):
-            Label("No check-ins for \(days) days. \(firstName) would get an email.",
+            Label("No check-ins for \(days) days. \(firstName) would see an alert.",
                   systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
                 .font(.subheadline)
         case .inactive(let days):
-            Label("Inactive for \(days) days. \(firstName) would get an email.",
+            Label("Inactive for \(days) days. \(firstName) would see an alert.",
                   systemImage: "exclamationmark.octagon.fill")
                 .foregroundStyle(.red)
                 .font(.subheadline)

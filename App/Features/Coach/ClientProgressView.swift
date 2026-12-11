@@ -182,19 +182,34 @@ private struct HabitWeekRow: View {
 
     var body: some View {
         let streak = ProgressCalculator.currentStreak(for: habit, today: today, calendar: calendar)
-        HStack(spacing: 6) {
-            Text(name).font(.subheadline).lineLimit(1)
-            Spacer()
-            ForEach(week, id: \.self) { day in
-                dayMark(day).frame(width: 18, height: 18)
+        // One line when the name fits; otherwise the name gets its own line rather than being cut off.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                Text(name).font(.subheadline).fixedSize()
+                Spacer(minLength: 8)
+                days(streak: streak)
             }
-            Text("\(streak)").monospacedDigit().font(.subheadline)
-                .frame(width: 44, alignment: .trailing)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(name).font(.subheadline)
+                HStack(spacing: 6) {
+                    Spacer()
+                    days(streak: streak)
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name): \(doneThisWeek) done this week, streak \(streak)")
         .accessibilityIdentifier("clientHabit-\(name)")
+    }
+
+    @ViewBuilder
+    private func days(streak: Int) -> some View {
+        ForEach(week, id: \.self) { day in
+            dayMark(day).frame(width: 18, height: 18)
+        }
+        Text("\(streak)").monospacedDigit().font(.subheadline)
+            .frame(width: 44, alignment: .trailing)
+            .foregroundStyle(.secondary)
     }
 
     private var doneThisWeek: Int { week.filter(habit.completedDays.contains).count }

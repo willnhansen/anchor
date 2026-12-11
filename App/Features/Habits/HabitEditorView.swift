@@ -48,7 +48,7 @@ struct HabitEditorView: View {
     }
 
     private var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty && !recurrence.isEmpty
+        !name.trimmingCharacters(in: .whitespaces).isEmpty && !recurrence.isEmpty && value != nil
     }
 
     var body: some View {
@@ -63,6 +63,7 @@ struct HabitEditorView: View {
 
                 Section {
                     Picker("Serves", selection: $value) {
+                        if value == nil { Text("Choose a value").tag(PersonalValue?.none) }
                         ForEach(values) { value in
                             Label(value.label, systemImage: value.symbol).tag(Optional(value))
                         }
@@ -70,7 +71,9 @@ struct HabitEditorView: View {
                 } header: {
                     Text("Why")
                 } footer: {
-                    Text("Every habit serves one of your values. That's what shows up in your weekly summary.")
+                    Text(value == nil
+                         ? "Pick the value this habit serves to save it."
+                         : "Every habit serves one of your values. That's what shows up in your weekly summary.")
                 }
 
                 Section("How often") {

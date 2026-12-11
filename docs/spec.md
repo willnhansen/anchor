@@ -47,3 +47,18 @@ External services: EventKit (on-device calendar), Resend (lapse-alert email).
 ## Deployment metrics (need real users)
 
 Retention (7/30-day, coach vs. no coach), weekly completion rate, share of users who invite a coach, lapse alerts followed by a check-in within 48 h.
+
+## Changes since this spec (Dec 10)
+
+The spec above is as submitted on Oct 15. What the build does differently, and why:
+
+| Spec said | Built | Why |
+|---|---|---|
+| Check-ins sync once a coach link exists | Values, habits and check-ins sync whenever you're signed in | Signing in on a new phone should restore your data, coach or not. |
+| `POST /rest/v1/checkins` | Upsert on `(habit_id, day)`; last write wins at 1 ms | A check-in toggled offline on two devices needs one answer. Server timestamps are millisecond precision, which caused an endless re-push until the merge allowed for it. |
+| `DELETE /rest/v1/coach_links/{id}` to revoke | `PATCH` setting `status = revoked`; rows are never deleted | Keeps history, and a guard trigger makes revoked final. Clients can't delete or insert links at all; only the Edge Functions create and activate them. |
+| `GET /functions/v1/client-progress` | Coach reads `personal_values`, `habits`, `checkins` directly through RLS, plus `rpc/coached_clients` for the list | RLS already enforces "active link + progress shared", so a function would duplicate the check. `coached_clients()` exists so an alerts-only coach can see the *date* of the last check-in without being able to read the check-ins. |
+| Heartbeat implied by "no activity at all" | `rpc/heartbeat(tz)` on each sync, at most every 15 min; the server sets the time | A client-supplied timestamp could be faked; the time zone lets the lapse rule use the client's "today". |
+| Sign in with Apple | Debug builds use email + password | Apple sign-in needs a paid developer account (#15). |
+| Daily lapse email via Resend | Not built (#19); the coach's dashboard shows the same lapse status | Needs a Resend key and a hosted project. The proposal's fallback ("in-app coach dashboard") is what shipped. |
+| Habits may be untagged | Every habit must serve a value; a value with habits can't be deleted | The proposal says each habit serves a value; the alpha allowed none (#21). |
