@@ -28,6 +28,8 @@ struct HabitEditorView: View {
     @State private var preset: Preset = .daily
     @State private var customDays: Set<Int> = Set(2...6)
     @State private var weeklyTarget = 3
+    @State private var startDate = Date.now
+    @State private var shareWithCoach = true
     @State private var remind = false
     @State private var reminderTime = Self.defaultReminderTime
     @State private var confirmingDelete = false
@@ -93,8 +95,16 @@ struct HabitEditorView: View {
                             }
                             .accessibilityIdentifier("weeklyTarget")
                         }
+                        // An earlier start opens past days for check-ins, so a habit can be backfilled.
+                        DatePicker("Started", selection: $startDate, in: ...Date.now, displayedComponents: .date)
+                            .accessibilityIdentifier("habitStart")
                     } header: {
                         Text("How often")
+                    }
+
+                    Section {
+                        Toggle("Coach can see this habit", isOn: $shareWithCoach)
+                            .accessibilityIdentifier("habitShareWithCoach")
                     }
 
                     Section {
@@ -198,6 +208,8 @@ struct HabitEditorView: View {
         }
         name = habit.name
         value = habit.value
+        startDate = habit.startDay.date(in: calendar)
+        shareWithCoach = habit.sharedWithCoach
         if let minutes = habit.reminderMinutes {
             remind = true
             reminderTime = calendar.date(from: DateComponents(hour: minutes / 60, minute: minutes % 60)) ?? reminderTime
@@ -221,24 +233,27 @@ struct HabitEditorView: View {
         let target = preset == .perWeek ? weeklyTarget : nil
         let time = calendar.dateComponents([.hour, .minute], from: reminderTime)
         let minutes = remind ? (time.hour ?? 8) * 60 + (time.minute ?? 0) : nil
+        let start = DayKey(min(startDate, .now), calendar: calendar)
         let habit: Habit
         if let existing = editingHabit {
             habit = existing
             habit.name = trimmed
             habit.value = value
             habit.recurrence = recurrence
+            habit.startDayKey = start.string
             habit.needsSync = true
         } else {
             habit = Habit(
                 name: trimmed,
                 value: value,
                 recurrence: recurrence,
-                startDay: .today(calendar: calendar),
+                startDay: start,
                 sortOrder: (allHabits.map(\.sortOrder).max() ?? -1) + 1
             )
             context.insert(habit)
         }
         habit.weeklyTarget = target
+        habit.sharedWithCoach = shareWithCoach
         habit.reminderMinutes = minutes
         try? context.save()
         ReminderScheduler.shared.reschedule(in: context, askPermission: minutes != nil)

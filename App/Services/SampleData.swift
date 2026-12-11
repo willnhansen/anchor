@@ -5,7 +5,12 @@ import AnchorCore
 /// Seeds a realistic two-week history so the demo has something to show.
 enum SampleData {
     @MainActor
-    static func load(into context: ModelContext, calendar: Calendar = .current, today: DayKey? = nil) {
+    /// The full demo: values, habits with history, tasks, and an already-active sample coach
+    /// (on this device only, never synced). UI tests that walk through inviting a coach pass `-noSampleCoach`.
+    static func load(
+        into context: ModelContext, calendar: Calendar = .current, today: DayKey? = nil,
+        includeCoach: Bool = !ProcessInfo.processInfo.arguments.contains("-noSampleCoach")
+    ) {
         let today = today ?? .today(calendar: calendar)
 
         let health = PersonalValue(label: "Health", symbol: "heart.fill", colorIndex: 0, sortOrder: 0)
@@ -49,6 +54,16 @@ enum SampleData {
         for task in tasks {
             context.insert(TaskItem(title: task.0, dueDate: now.addingTimeInterval(task.1)))
         }
+        if includeCoach {
+            let coach = CoachLink(
+                coachName: "Sam Rivera", coachEmail: "sam@example.com",
+                canViewProgress: true, receivesLapseAlerts: true, lapseThresholdDays: 2
+            )
+            coach.status = .active
+            coach.createdAt = now.addingTimeInterval(-10 * 86_400)
+            coach.activatedAt = now.addingTimeInterval(-9 * 86_400)
+            context.insert(coach)
+        }
         try? context.save()
     }
 
@@ -60,14 +75,32 @@ enum SampleData {
         let chance: Double
     }
 
+    /// "Reset demo": erase everything on this device and go back to onboarding.
+    ///
+    /// Deletes object by object (a batch `delete(model:)` left the habits behind), in two steps:
+    /// the values first, which sends `RootView` back to onboarding and tears down the tabs, then
+    /// everything else once those views are gone, so no screen draws a deleted habit.
     @MainActor
     static func deleteAll(in context: ModelContext) {
-        try? context.delete(model: CheckIn.self)
-        try? context.delete(model: Habit.self)
-        try? context.delete(model: PersonalValue.self)
-        try? context.delete(model: TaskItem.self)
-        try? context.delete(model: CoachLink.self)
+        UserDefaults.standard.removeObject(forKey: "skippedValues")
+        erase(PersonalValue.self, in: context)
         try? context.save()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            erase(CheckIn.self, in: context)
+            erase(Habit.self, in: context)
+            erase(TaskItem.self, in: context)
+            erase(CoachLink.self, in: context)
+            try? context.save()
+            ReminderScheduler.shared.reschedule(in: context)
+        }
+    }
+
+    @MainActor
+    private static func erase<Model: PersistentModel>(_: Model.Type, in context: ModelContext) {
+        for object in (try? context.fetch(FetchDescriptor<Model>())) ?? [] {
+            context.delete(object)
+        }
     }
 }
 

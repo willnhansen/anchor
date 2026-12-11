@@ -28,7 +28,7 @@ struct HabitDetailView: View {
         let snapshot = habit.snapshot
         let color = ValuePalette.color(for: habit.value)
         return ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: Theme.spacing) {
                 header(color: color)
                 StatsCard(habit: habit, snapshot: snapshot, today: today, color: color)
                 MonthCard(habit: habit, snapshot: snapshot, today: today, color: color, monthOffset: $monthOffset) { day in
@@ -37,7 +37,7 @@ struct HabitDetailView: View {
                     ReminderScheduler.shared.reschedule(in: context)
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, Theme.margin)
             .padding(.bottom, 24)
         }
         .themedScreen()
@@ -57,7 +57,7 @@ struct HabitDetailView: View {
                 .frame(width: 44, height: 44)
                 .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(color))
             VStack(alignment: .leading, spacing: 2) {
-                Text(habit.name).brandFont(.headline)
+                Text(habit.name).brandFont(.title3, weight: 600)
                 Text([habit.value?.label, habit.goalSummary(calendar: calendar)].compactMap { $0 }.joined(separator: " · "))
                     .font(.subheadline).foregroundStyle(.secondary)
                 if let why = habit.value?.why, !why.isEmpty {

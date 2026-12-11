@@ -8,7 +8,7 @@ final class AnchorUITests: XCTestCase {
 
     func testCheckOffAndInviteCoach() {
         let app = XCUIApplication()
-        app.launchArguments = ["-uitesting"]
+        app.launchArguments = ["-uitesting", "-noSampleCoach"]
         app.launch()
 
         app.buttons["loadSampleData"].tap()

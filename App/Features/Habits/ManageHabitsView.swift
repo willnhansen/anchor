@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import AnchorCore
 
-/// Reorder active habits and bring back archived ones.
+/// Reorder active habits (press and drag), delete by swiping left, and bring back archived ones.
 struct ManageHabitsView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -19,12 +19,11 @@ struct ManageHabitsView: View {
                     Section {
                         ForEach(active) { habit in
                             row(habit)
+                                .swipeActions(edge: .trailing) { deleteButton(habit) }
                         }
                         .onMove(perform: move)
                     } header: {
                         Text("On your week")
-                    } footer: {
-                        Text("Drag to reorder.")
                     }
 
                     Section {
@@ -34,6 +33,7 @@ struct ManageHabitsView: View {
                         }
                         ForEach(archived) { habit in
                             row(habit)
+                                .swipeActions(edge: .trailing) { deleteButton(habit) }
                                 .contextMenu {
                                     Button("Restore", systemImage: "arrow.uturn.backward") { restore(habit) }
                                     Button("Delete", systemImage: "trash", role: .destructive) { deleting = habit }
@@ -46,7 +46,6 @@ struct ManageHabitsView: View {
                 .themedRows()
             }
             .themedList()
-            .environment(\.editMode, .constant(.active))
             .navigationTitle("Manage habits")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -60,6 +59,7 @@ struct ManageHabitsView: View {
                         SyncTombstone.record(habit, in: context)
                         context.delete(habit)
                         try? context.save()
+                        ReminderScheduler.shared.reschedule(in: context)
                     }
                     deleting = nil
                 }
@@ -77,12 +77,24 @@ struct ManageHabitsView: View {
                 Text(habit.goalSummary(calendar: calendar)).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
+            if !habit.sharedWithCoach {
+                Image(systemName: "eye.slash")
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("Hidden from coach")
+            }
             if habit.isArchived {
                 Button("Restore") { restore(habit) }
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("restore-\(habit.name)")
             }
         }
+    }
+
+    /// Swipe left to delete. The swipe only asks; the dialog does the deleting.
+    private func deleteButton(_ habit: Habit) -> some View {
+        Button("Delete", systemImage: "trash") { deleting = habit }
+            .tint(.red)
+            .accessibilityIdentifier("deleteHabit-\(habit.name)")
     }
 
     private func move(from source: IndexSet, to destination: Int) {

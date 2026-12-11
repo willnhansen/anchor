@@ -23,7 +23,7 @@
         "color-space": "srgb",
         "components": {
           "red": "0.024",
-          "green": "0.043",
+          "green": "0.102",
           "blue": "0.141",
           "alpha": "1.000"
         }

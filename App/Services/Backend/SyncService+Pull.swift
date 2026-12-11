@@ -49,7 +49,7 @@ extension SyncService {
 
     func pullHabits(_ client: SupabaseClient, owner: UUID) async throws -> Bool {
         let remote: [HabitRecord] = try await client.from("habits")
-            .select("id,value_id,name,scheduled_weekdays,start_day,sort_order,is_archived,weekly_target,updated_at")
+            .select("id,value_id,name,scheduled_weekdays,start_day,sort_order,is_archived,weekly_target,shared_with_coach,updated_at")
             .eq("user_id", value: owner.uuidString)
             .execute().value
         let tombstoned = try tombstonedIDs()
@@ -88,6 +88,7 @@ extension SyncService {
         habit.sortOrder = row.sortOrder
         habit.isArchived = row.isArchived
         habit.weeklyTarget = row.weeklyTarget
+        habit.sharedWithCoach = row.sharedWithCoach ?? true
         habit.syncedFingerprint = row.fingerprint
     }
 

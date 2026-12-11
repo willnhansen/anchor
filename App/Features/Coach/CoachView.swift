@@ -22,22 +22,23 @@ struct CoachView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
-                    if Backend.isConfigured { AccountCard() } else { demoBanner }
+                VStack(spacing: Theme.spacing) {
+                    if Backend.isConfigured { AccountCard() }
                     if let link = current {
                         switch link.status {
                         case .pending: PendingInviteCard(link: link)
                         case .active: ActiveCoachSection(link: link)
                         case .revoked: EmptyView()
                         }
-                    } else {
+                    } else if !Backend.isConfigured || account.isSignedIn {
+                        // Signed out, the sign-in card is the whole screen; inviting needs an account.
                         noCoach
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, Theme.margin)
                 .padding(.bottom, 24)
                 if account.isSignedIn {
-                    CoachingSection().padding(.horizontal).padding(.bottom, 24)
+                    CoachingSection().padding(.horizontal, Theme.margin).padding(.bottom, 24)
                 }
             }
             .themedScreen()
@@ -45,16 +46,6 @@ struct CoachView: View {
             .navigationTitle("Coach")
             .sheet(isPresented: $inviting) { InviteCoachSheet() }
         }
-    }
-
-    private var demoBanner: some View {
-        Label("Demo mode: coach sharing runs on this device until the backend is connected.",
-              systemImage: "wrench.and.screwdriver")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(Color.yellow.opacity(0.15), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var noCoach: some View {
@@ -75,11 +66,7 @@ struct CoachView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .disabled(Backend.isConfigured && !account.isSignedIn)
             .accessibilityIdentifier("inviteCoach")
-            if Backend.isConfigured && !account.isSignedIn {
-                Text("Sign in above to invite a coach.").font(.caption).foregroundStyle(.secondary)
-            }
         }
         .card()
     }
@@ -190,7 +177,7 @@ private struct PendingInviteCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Label("Waiting for \(link.coachName)", systemImage: "hourglass")
-                .brandFont(.headline)
+                .brandFont(.title3, weight: 600)
             Text("Send this code to \(link.coachEmail). They enter it to accept.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -241,7 +228,7 @@ private struct ActiveCoachSection: View {
     @State private var confirmingRevoke = false
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Theme.spacing) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Text(initials)
@@ -250,7 +237,7 @@ private struct ActiveCoachSection: View {
                         .frame(width: 44, height: 44)
                         .background(Circle().fill(Theme.accent))
                     VStack(alignment: .leading) {
-                        Text(link.coachName).brandFont(.headline)
+                        Text(link.coachName).brandFont(.title3, weight: 600)
                         Text(link.coachEmail).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -296,8 +283,11 @@ private struct ActiveCoachSection: View {
 private struct CoachPreview: View {
     @Environment(\.calendar) private var calendar
     let link: CoachLink
-    @Query(filter: #Predicate<Habit> { !$0.isArchived }, sort: \Habit.sortOrder) private var habits: [Habit]
+    /// Only habits shared with the coach, as the server's RLS returns them.
+    @Query(filter: #Predicate<Habit> { !$0.isArchived && $0.sharedWithCoach }, sort: \Habit.sortOrder)
+    private var habits: [Habit]
     @Query(sort: \PersonalValue.sortOrder) private var values: [PersonalValue]
+    /// Every check-in, hidden habits included: the lapse date counts any activity, like `coached_clients()`.
     @Query(filter: #Predicate<CheckIn> { $0.completed }) private var checkIns: [CheckIn]
     @AppStorage("userDisplayName") private var userName = ""
 
@@ -320,7 +310,7 @@ private struct CoachPreview: View {
 
         VStack(alignment: .leading, spacing: 14) {
             Label("What \(firstName) sees", systemImage: "eye")
-                .brandFont(.headline)
+                .brandFont(.title3, weight: 600)
 
             if link.receivesLapseAlerts {
                 lapseRow(status)
