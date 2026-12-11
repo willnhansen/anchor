@@ -17,26 +17,30 @@ struct TasksView: View {
     var body: some View {
         NavigationStack {
             List {
-                if tasks.isEmpty {
-                    ContentUnavailableView(
-                        "No tasks",
-                        systemImage: "calendar.badge.plus",
-                        description: Text("Add deadlines and one-off to-dos here. Habits live on the Week tab.")
-                    )
-                }
-                if !open.isEmpty {
-                    Section("Upcoming") {
-                        ForEach(open) { task in TaskRow(task: task) { editing = task } }
-                            .onDelete { delete(open, at: $0) }
+                Group {
+                    if tasks.isEmpty {
+                        ContentUnavailableView(
+                            "No tasks",
+                            systemImage: "calendar.badge.plus",
+                            description: Text("Add deadlines and one-off to-dos here. Habits live on the Week tab.")
+                        )
+                    }
+                    if !open.isEmpty {
+                        Section("Upcoming") {
+                            ForEach(open) { task in TaskRow(task: task) { editing = task } }
+                                .onDelete { delete(open, at: $0) }
+                        }
+                    }
+                    if !done.isEmpty {
+                        Section("Done") {
+                            ForEach(done) { task in TaskRow(task: task) { editing = task } }
+                                .onDelete { delete(done, at: $0) }
+                        }
                     }
                 }
-                if !done.isEmpty {
-                    Section("Done") {
-                        ForEach(done) { task in TaskRow(task: task) { editing = task } }
-                            .onDelete { delete(done, at: $0) }
-                    }
-                }
+                .themedRows()
             }
+            .themedList()
             .navigationTitle("Tasks")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -77,7 +81,7 @@ private struct TaskRow: View {
             } label: {
                 Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(task.isDone ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(task.isDone ? Theme.accent : Color.secondary)
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.impact(weight: .light), trigger: task.isDone)

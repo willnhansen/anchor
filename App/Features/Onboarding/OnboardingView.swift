@@ -25,12 +25,13 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image(systemName: "scope")
-                .font(.system(size: 64, weight: .semibold))
-                .foregroundStyle(.tint)
+            AnchorMark(color: Theme.accent)
+                .frame(width: 84, height: 84)
+                .accessibilityHidden(true)
             VStack(spacing: 12) {
                 Text("Habits that mean something")
                     .font(.largeTitle.bold())
+                    .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                 Text("Tie each habit to something you care about, and let someone you trust see how it's going.")
                     .font(.body)
@@ -60,6 +61,7 @@ struct OnboardingView: View {
             }
         }
         .padding(24)
+        .themedScreen()
     }
 
     private var valuesPicker: some View {
@@ -67,6 +69,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("What matters to you?")
                     .font(.title.bold())
+                    .foregroundStyle(Theme.ink)
                 Text("Pick \(range.lowerBound)–\(range.upperBound). Every habit you add will serve one of these.")
                     .foregroundStyle(.secondary)
             }
@@ -86,6 +89,7 @@ struct OnboardingView: View {
                 }
                 .padding(.top, 8)
             }
+            .themedScreen()
 
             Button {
                 finish()

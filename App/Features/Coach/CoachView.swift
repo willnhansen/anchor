@@ -40,6 +40,7 @@ struct CoachView: View {
                     CoachingSection().padding(.horizontal).padding(.bottom, 24)
                 }
             }
+            .themedScreen()
             .refreshable { await sync.syncNow() }
             .navigationTitle("Coach")
             .sheet(isPresented: $inviting) { InviteCoachSheet() }
@@ -107,35 +108,39 @@ private struct InviteCoachSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("You") {
-                    TextField("Your first name", text: $userName)
-                }
-                Section("Your coach") {
-                    TextField("Name", text: $name)
-                    TextField("Email", text: $email)
-                        .textContentType(.emailAddress)
-                        .autocorrectionDisabled()
-                        #if os(iOS)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        #endif
-                }
-                Section {
-                    Toggle("See weekly progress", isOn: $canViewProgress)
-                    Toggle("Alert them if I go quiet", isOn: $lapseAlerts)
-                    if lapseAlerts {
-                        Stepper("Alert after \(threshold) quiet day\(threshold == 1 ? "" : "s")",
-                                value: $threshold, in: 1...7)
+                Group {
+                    Section("You") {
+                        TextField("Your first name", text: $userName)
                     }
-                } header: {
-                    Text("Permissions")
-                } footer: {
-                    Text("Your coach never sees your tasks or calendar. You can change these or revoke access later.")
+                    Section("Your coach") {
+                        TextField("Name", text: $name)
+                        TextField("Email", text: $email)
+                            .textContentType(.emailAddress)
+                            .autocorrectionDisabled()
+                            #if os(iOS)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            #endif
+                    }
+                    Section {
+                        Toggle("See weekly progress", isOn: $canViewProgress)
+                        Toggle("Alert them if I go quiet", isOn: $lapseAlerts)
+                        if lapseAlerts {
+                            Stepper("Alert after \(threshold) quiet day\(threshold == 1 ? "" : "s")",
+                                    value: $threshold, in: 1...7)
+                        }
+                    } header: {
+                        Text("Permissions")
+                    } footer: {
+                        Text("Your coach never sees your tasks or calendar. You can change these or revoke access later.")
+                    }
+                    if let error {
+                        Section { Text(error).foregroundStyle(.red).accessibilityIdentifier("inviteError") }
+                    }
                 }
-                if let error {
-                    Section { Text(error).foregroundStyle(.red).accessibilityIdentifier("inviteError") }
-                }
+                .themedRows()
             }
+            .themedList()
             .navigationTitle("Invite a coach")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -193,7 +198,7 @@ private struct PendingInviteCard: View {
                 .font(.system(.largeTitle, design: .monospaced).weight(.bold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
-                .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+                .background(Theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
                 .textSelection(.enabled)
                 .accessibilityIdentifier("inviteCodeLabel")
             ShareLink(item: "I'm using Anchor to build habits and I'd like you to keep me accountable. "
@@ -243,7 +248,7 @@ private struct ActiveCoachSection: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(Color.accentColor))
+                        .background(Circle().fill(Theme.accent))
                     VStack(alignment: .leading) {
                         Text(link.coachName).font(.headline)
                         Text(link.coachEmail).font(.caption).foregroundStyle(.secondary)
@@ -452,6 +457,7 @@ private struct EmailPreview: View {
                 }
                 .padding()
             }
+            .themedScreen()
             .navigationTitle("Email preview")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }

@@ -36,6 +36,7 @@ struct ClientProgressView: View {
             }
             .padding(.horizontal)
         }
+        .themedScreen()
         .navigationTitle(link.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load() }
@@ -252,7 +253,7 @@ private struct ClientTrendCard: View {
                 HStack {
                     Text(offset == 0 ? "This week" : weekLabel(week.first, calendar: calendar))
                         .frame(width: 92, alignment: .leading)
-                    ProgressBar(fraction: completion.fraction, color: .accentColor)
+                    ProgressBar(fraction: completion.fraction, color: Theme.accent)
                     Text(completion.scheduled == 0 ? "–" : completion.percent)
                         .monospacedDigit().foregroundStyle(.secondary)
                         .frame(width: 44, alignment: .trailing)

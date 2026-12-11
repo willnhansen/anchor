@@ -46,6 +46,7 @@ struct WeekView: View {
                 .padding(.horizontal)
                 .padding(.bottom, 24)
             }
+            .themedScreen()
             .navigationTitle(weekOffset == 0 ? "This week" : "Week of \(days[0].date(in: calendar).formatted(.dateTime.month().day()))")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -73,7 +74,7 @@ struct WeekView: View {
 
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Image(systemName: "square.dashed").font(.largeTitle).foregroundStyle(.secondary)
+            AnchorMark(color: Theme.sage).frame(width: 40, height: 40).accessibilityHidden(true)
             Text("No habits yet").font(.headline)
             Text("Add one small daily habit for each of your values.")
                 .font(.subheadline)
@@ -98,13 +99,13 @@ private struct WeekHeader: View {
     var body: some View {
         HStack(spacing: 16) {
             ZStack {
-                ProgressRing(fraction: overall.fraction, lineWidth: 9)
-                Text(overall.percent).font(.headline.monospacedDigit())
+                ProgressRing(fraction: overall.fraction, lineWidth: 9, track: Theme.sage.opacity(0.22))
+                Text(overall.percent).font(.headline.monospacedDigit()).foregroundStyle(Theme.ink)
             }
             .frame(width: 64, height: 64)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(rangeText).font(.headline)
+                Text(rangeText).font(.headline).foregroundStyle(Theme.ink)
                 Text("\(overall.completed) of \(overall.scheduled) check-ins")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -172,7 +173,7 @@ private struct HabitGrid: View {
                         .font(.subheadline.weight(isToday ? .bold : .regular).monospacedDigit())
                         .foregroundStyle(isToday ? Color.white : Color.primary)
                         .frame(width: 28, height: 28)
-                        .background(Circle().fill(isToday ? Color.accentColor : .clear))
+                        .background(Circle().fill(isToday ? Theme.accent : .clear))
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -294,7 +295,7 @@ private struct ValueSummary: View {
     var body: some View {
         let byValue = ProgressCalculator.completionByValue(snapshots, in: days, calendar: calendar)
         VStack(alignment: .leading, spacing: 14) {
-            Text("By value").font(.headline)
+            Text("By value").font(.headline).foregroundStyle(Theme.ink)
             ForEach(values) { value in
                 let completion = byValue[value.id] ?? Completion()
                 let color = ValuePalette.color(value.colorIndex)

@@ -26,6 +26,10 @@ struct AnchorApp: App {
         if args.contains("-demo") {
             SampleData.load(into: container.mainContext)
         }
+        // Navy titles (near-white in dark mode), to go with the harbour-green accent.
+        let ink = UIColor(named: "Ink") ?? .label
+        UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: ink]
+        UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: ink]
         _account = State(initialValue: AccountStore())
         _sync = State(initialValue: SyncService(container: container))
     }
@@ -33,6 +37,7 @@ struct AnchorApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .tint(Theme.accent)
                 .environment(account)
                 .environment(sync)
         }

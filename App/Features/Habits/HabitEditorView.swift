@@ -65,84 +65,89 @@ struct HabitEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField("e.g. Walk 20 minutes", text: $name)
-                        .accessibilityIdentifier("habitName")
-                } header: {
-                    Text("Habit")
-                }
-
-                Section {
-                    Picker("Serves", selection: $value) {
-                        if value == nil { Text("Choose a value").tag(PersonalValue?.none) }
-                        ForEach(values) { value in
-                            Label(value.label, systemImage: value.symbol).tag(Optional(value))
-                        }
-                    }
-                } header: {
-                    Text("Why")
-                } footer: {
-                    Text(value == nil
-                         ? "Pick the value this habit serves to save it."
-                         : "Every habit serves one of your values. That's what shows up in your weekly summary.")
-                }
-
-                Section {
-                    Picker("Repeat", selection: $preset) {
-                        ForEach(Preset.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("habitFrequency")
-                    if preset == .custom {
-                        weekdayPicker
-                    }
-                    if preset == .perWeek {
-                        Stepper(value: $weeklyTarget, in: 1...6) {
-                            Text(weeklyTarget == 1 ? "Once a week" : "\(weeklyTarget) times a week")
-                                .monospacedDigit()
-                        }
-                        .accessibilityIdentifier("weeklyTarget")
-                    }
-                } header: {
-                    Text("How often")
-                } footer: {
-                    if preset == .perWeek {
-                        Text("Any days you like. Your streak counts weeks you hit the goal.")
-                    }
-                }
-
-                Section {
-                    Toggle("Remind me", isOn: $remind)
-                        .accessibilityIdentifier("habitRemind")
-                    if remind {
-                        DatePicker("Time", selection: $reminderTime, displayedComponents: .hourAndMinute)
-                    }
-                } footer: {
-                    if remind {
-                        Text(preset == .perWeek
-                             ? "Only on days you still need, until you hit this week's goal."
-                             : "Only on days it's due and not yet done.")
-                    }
-                }
-
-                if let habit = editingHabit {
+                Group {
                     Section {
-                        Button(habit.isArchived ? "Restore habit" : "Archive habit") {
-                            habit.isArchived.toggle()
-                            habit.needsSync = true
-                            try? context.save()
-                            ReminderScheduler.shared.reschedule(in: context)
-                            dismiss()
+                        TextField("e.g. Walk 20 minutes", text: $name)
+                            .accessibilityIdentifier("habitName")
+                    } header: {
+                        Text("Habit")
+                    }
+
+                    Section {
+                        Picker("Serves", selection: $value) {
+                            if value == nil { Text("Choose a value").tag(PersonalValue?.none) }
+                            ForEach(values) { value in
+                                Label(value.label, systemImage: value.symbol).tag(Optional(value))
+                            }
                         }
-                        .accessibilityIdentifier("archiveHabit")
-                        Button("Delete habit", role: .destructive) { confirmingDelete = true }
+                    } header: {
+                        Text("Why")
                     } footer: {
-                        Text(habit.isArchived
-                             ? "Restoring puts it back on your week with its history."
-                             : "Archiving hides it from your week but keeps its history. Restore it any time from Manage on the Week tab.")
+                        Text(value == nil
+                             ? "Pick the value this habit serves to save it."
+                             : "Every habit serves one of your values. That's what shows up in your weekly summary.")
+                    }
+
+                    Section {
+                        Picker("Repeat", selection: $preset) {
+                            ForEach(Preset.allCases) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("habitFrequency")
+                        if preset == .custom {
+                            weekdayPicker
+                        }
+                        if preset == .perWeek {
+                            Stepper(value: $weeklyTarget, in: 1...6) {
+                                Text(weeklyTarget == 1 ? "Once a week" : "\(weeklyTarget) times a week")
+                                    .monospacedDigit()
+                            }
+                            .accessibilityIdentifier("weeklyTarget")
+                        }
+                    } header: {
+                        Text("How often")
+                    } footer: {
+                        if preset == .perWeek {
+                            Text("Any days you like. Your streak counts weeks you hit the goal.")
+                        }
+                    }
+
+                    Section {
+                        Toggle("Remind me", isOn: $remind)
+                            .accessibilityIdentifier("habitRemind")
+                        if remind {
+                            DatePicker("Time", selection: $reminderTime, displayedComponents: .hourAndMinute)
+                        }
+                    } footer: {
+                        if remind {
+                            Text(preset == .perWeek
+                                 ? "Only on days you still need, until you hit this week's goal."
+                                 : "Only on days it's due and not yet done.")
+                        }
+                    }
+
+                    if let habit = editingHabit {
+                        Section {
+                            Button(habit.isArchived ? "Restore habit" : "Archive habit") {
+                                habit.isArchived.toggle()
+                                habit.needsSync = true
+                                try? context.save()
+                                ReminderScheduler.shared.reschedule(in: context)
+                                dismiss()
+                            }
+                            .accessibilityIdentifier("archiveHabit")
+                            Button("Delete habit", role: .destructive) { confirmingDelete = true }
+                        } footer: {
+                            Text(habit.isArchived
+                                 ? "Restoring puts it back on your week with its history."
+                                 : "Archiving hides it from your week but keeps its history. "
+                                   + "Restore it any time from Manage on the Week tab.")
+                        }
                     }
                 }
+                .themedRows()
             }
+            .themedList()
             .navigationTitle(editingHabit == nil ? "New habit" : "Edit habit")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -178,7 +183,7 @@ struct HabitEditorView: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .foregroundStyle(isOn ? .white : .primary)
-                        .background(Circle().fill(isOn ? Color.accentColor : Color.secondary.opacity(0.15)))
+                        .background(Circle().fill(isOn ? Theme.accent : Color.secondary.opacity(0.15)))
                 }
                 .buttonStyle(.plain)
             }

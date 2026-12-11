@@ -40,6 +40,7 @@ struct HabitDetailView: View {
             .padding(.horizontal)
             .padding(.bottom, 24)
         }
+        .themedScreen()
         .navigationTitle(habit.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

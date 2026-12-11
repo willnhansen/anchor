@@ -20,27 +20,31 @@ struct ValuesView: View {
         let week = WeekCalendar.week(containing: .today(calendar: calendar), calendar: calendar)
         NavigationStack {
             List {
-                Section {
-                    ForEach(values) { value in
-                        valueRow(value, week: week)
+                Group {
+                    Section {
+                        ForEach(values) { value in
+                            valueRow(value, week: week)
+                        }
+                        .onDelete(perform: delete)
+                    } footer: {
+                        Text("Aim for 3–5. Tap a value to change its icon, colour, or why it matters. "
+                             + "To delete a value, first move its habits to another value or delete them.")
                     }
-                    .onDelete(perform: delete)
-                } footer: {
-                    Text("Aim for 3–5. Tap a value to change its icon, colour, or why it matters. "
-                         + "To delete a value, first move its habits to another value or delete them.")
-                }
 
-                if values.count < maxValues {
-                    Section("Add a value") {
-                        HStack {
-                            TextField("e.g. Creativity", text: $newValue)
-                                .onSubmit(add)
-                            Button("Add", action: add)
-                                .disabled(newValue.trimmingCharacters(in: .whitespaces).isEmpty)
+                    if values.count < maxValues {
+                        Section("Add a value") {
+                            HStack {
+                                TextField("e.g. Creativity", text: $newValue)
+                                    .onSubmit(add)
+                                Button("Add", action: add)
+                                    .disabled(newValue.trimmingCharacters(in: .whitespaces).isEmpty)
+                            }
                         }
                     }
                 }
+                .themedRows()
             }
+            .themedList()
             .navigationTitle("Your values")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
