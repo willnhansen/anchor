@@ -14,6 +14,7 @@ App/                      iOS app target (Anchor)
 Packages/AnchorCore/      pure Swift package — NO SwiftUI/SwiftData imports
   Sources/AnchorCore/     DayKey, WeekCalendar, Recurrence, ProgressCalculator, LapseCheck
   Tests/AnchorCoreTests/  Swift Testing suites
+supabase/                 migrations/ (schema, RLS), tests/database/ (pgTAP)
 project.yml               XcodeGen spec — source of truth for Anchor.xcodeproj
 ```
 
@@ -37,10 +38,15 @@ xcodegen generate
 xcodebuild -project Anchor.xcodeproj -scheme Anchor -destination 'platform=iOS Simulator,name=iPhone 17' build test
 
 swiftlint
+
+# Backend: local Postgres + RLS tests (Docker)
+supabase db start && supabase test db
 ```
 
 ## Do not
 
+- Do not add a table without RLS and a cross-user test in `supabase/tests/database/`; never apply migrations by hand, add a new file in `supabase/migrations/`.
+- Do not edit `supabase/config.jsonc` without asking Will.
 - Do not put secrets or API keys in client code (Supabase anon key goes in an untracked xcconfig when the backend is added).
 - Never write habits to EventKit. Only `TaskItem`s go to the calendar.
 - Do not send tasks to the backend.
