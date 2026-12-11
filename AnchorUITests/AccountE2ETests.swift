@@ -70,7 +70,12 @@ final class AccountE2ETests: XCTestCase {
         }
         emailField.typeText(email)
         let passwordField = app.secureTextFields["accountPassword"]
-        passwordField.tap()
+        // iOS's password sheets can take the first tap; tap again until the field has focus.
+        for _ in 0..<3 {
+            passwordField.tap()
+            if passwordField.value(forKey: "hasKeyboardFocus") as? Bool == true { break }
+            dismissSavePasswordPrompt(app)
+        }
         passwordField.typeText(password)
     }
 
