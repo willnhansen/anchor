@@ -84,12 +84,9 @@ struct ValuesView: View {
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(value.label).brandFont(.headline)
-                    if let why = value.why, !why.isEmpty {
-                        Text(why).font(.caption).italic().foregroundStyle(.secondary).lineLimit(2)
+                    if habits.isEmpty {
+                        Text("No habits yet").font(.caption).foregroundStyle(.secondary)
                     }
-                    Text(habits.isEmpty ? "No habits yet" : "\(completion.label) check-ins this week")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 ZStack {
@@ -97,6 +94,9 @@ struct ValuesView: View {
                     Text(completion.percent).font(.caption2.weight(.semibold).monospacedDigit())
                 }
                 .frame(width: 42, height: 42)
+            }
+            if let why = value.why?.trimmingCharacters(in: .whitespacesAndNewlines), !why.isEmpty {
+                whyQuote(why, color: color)
             }
             if !habits.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
@@ -109,7 +109,6 @@ struct ValuesView: View {
                         .font(.subheadline)
                     }
                 }
-                .padding(.leading, 52)
             }
         }
         .padding(.vertical, 4)
@@ -120,6 +119,17 @@ struct ValuesView: View {
         .accessibilityIdentifier("valueRow-\(value.label)")
         .contextMenu {
             Button("Edit", systemImage: "pencil") { editing = value }
+        }
+    }
+
+    /// The reason, set like a pull quote: the value's colour as a rule, in the display face.
+    private func whyQuote(_ why: String, color: Color) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Capsule().fill(color).frame(width: 3)
+            Text(why)
+                .brandFont(.body, weight: 420)
+                .foregroundStyle(Theme.ink.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
