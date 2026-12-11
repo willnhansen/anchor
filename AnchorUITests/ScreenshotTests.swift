@@ -22,6 +22,9 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["Choose my values"].tap()
         for value in ["Health", "Learning", "Rest"] { app.buttons[value].tap() }
         snap(app, "01-onboarding-values")
+        app.buttons["Continue with 3"].tap()
+        XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
+        snap(app, "01b-week-empty")
     }
 
     func testDemoWalkthrough() {

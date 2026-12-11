@@ -46,7 +46,9 @@ final class HabitsTests: XCTestCase {
         app.buttons["archiveHabit"].tap()
         XCTAssertTrue(app.buttons["habitTitle-\(habit)"].waitForNonExistence(timeout: 5))
 
-        app.buttons["manageHabits"].tap()
+        let manage = app.buttons["manageHabits"]
+        XCTAssertTrue(manage.waitForExistence(timeout: 5), "the editor sheet should have closed")
+        manage.tap()
         let restore = app.buttons["restore-\(habit)"]
         XCTAssertTrue(restore.waitForExistence(timeout: 5))
         restore.tap()
@@ -77,5 +79,22 @@ final class HabitsTests: XCTestCase {
         app.swipeUp()
         XCTAssertFalse(app.descendants(matching: .any).matching(mentionsWhy).firstMatch.exists,
                        "the why stays on the Values tab, not the week")
+    }
+
+    /// The plus button opens the editor for a new value; at five values it turns off.
+    func testAddValueFromPlusButton() {
+        let app = launchWithSample()
+        app.tabBars.buttons["Values"].tap()
+        let add = app.buttons["addValue"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(add.isEnabled, "sample data has four values")
+        add.tap()
+        XCTAssertTrue(app.navigationBars["New value"].waitForExistence(timeout: 5))
+        let name = app.textFields["valueLabel"]
+        name.tap()
+        name.typeText("Craft")
+        app.buttons["saveValue"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["valueRow-Craft"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(add.isEnabled, "five is the most")
     }
 }

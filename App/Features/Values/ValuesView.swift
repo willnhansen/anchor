@@ -9,8 +9,7 @@ struct ValuesView: View {
     @Environment(\.calendar) private var calendar
     @Query(sort: \PersonalValue.sortOrder) private var values: [PersonalValue]
 
-    @State private var newValue = ""
-    @State private var editing: PersonalValue?
+    @State private var editing: ValueEditorTarget?
     @State private var confirmingReset = false
     @State private var blockedDelete: String?
 
@@ -27,17 +26,6 @@ struct ValuesView: View {
                         }
                         .onDelete(perform: delete)
                     }
-
-                    if values.count < maxValues {
-                        Section("Add a value") {
-                            HStack {
-                                TextField("e.g. Creativity", text: $newValue)
-                                    .onSubmit(add)
-                                Button("Add", action: add)
-                                    .disabled(newValue.trimmingCharacters(in: .whitespaces).isEmpty)
-                            }
-                        }
-                    }
                 }
                 .themedRows()
             }
@@ -45,6 +33,13 @@ struct ValuesView: View {
             .navigationTitle("Your values")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
+                    Button(action: add) {
+                        Label("Add value", systemImage: "plus")
+                    }
+                    .disabled(values.count >= maxValues)
+                    .accessibilityIdentifier("addValue")
+                }
+                ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         // Signed in, the server copy would just sync back; sign out to reset.
                         Button("Reset demo", systemImage: "arrow.counterclockwise", role: .destructive) {
@@ -56,8 +51,8 @@ struct ValuesView: View {
                     }
                 }
             }
-            .sheet(item: $editing) { value in
-                ValueEditorView(value: value)
+            .sheet(item: $editing) { target in
+                ValueEditorView(target: target)
             }
             .alert("Can't delete yet", isPresented: Binding(get: { blockedDelete != nil },
                                                            set: { if !$0 { blockedDelete = nil } })) {
@@ -113,12 +108,12 @@ struct ValuesView: View {
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
-        .onTapGesture { editing = value }
+        .onTapGesture { editing = .edit(value) }
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Edit value")
         .accessibilityIdentifier("valueRow-\(value.label)")
         .contextMenu {
-            Button("Edit", systemImage: "pencil") { editing = value }
+            Button("Edit", systemImage: "pencil") { editing = .edit(value) }
         }
     }
 
@@ -133,15 +128,13 @@ struct ValuesView: View {
         }
     }
 
+    /// Opens the editor for a new value, starting on the first colour not already taken.
     private func add() {
-        let label = newValue.trimmingCharacters(in: .whitespaces)
-        guard !label.isEmpty, values.count < maxValues else { return }
+        guard values.count < maxValues else { return }
         let next = (values.map(\.sortOrder).max() ?? -1) + 1
         let usedColors = Set(values.map(\.colorIndex))
         let color = (0..<ValuePalette.colors.count).first { !usedColors.contains($0) } ?? next
-        context.insert(PersonalValue(label: label, colorIndex: color, sortOrder: next))
-        try? context.save()
-        newValue = ""
+        editing = .new(colorIndex: color, sortOrder: next)
     }
 
     private func delete(at offsets: IndexSet) {

@@ -76,10 +76,6 @@ struct WeekView: View {
         VStack(spacing: 12) {
             AnchorMark(color: Theme.sage).frame(width: 40, height: 40).accessibilityHidden(true)
             Text("No habits yet").brandFont(.headline)
-            Text("Add one small daily habit for each of your values.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
             Button("Add a habit") { editor = .new }
                 .buttonStyle(.borderedProminent)
         }

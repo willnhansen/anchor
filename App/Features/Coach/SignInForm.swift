@@ -47,8 +47,6 @@ struct SignInForm: View {
 
     @ViewBuilder
     private var accountFields: some View {
-        Text("Your habits back up to your account, and a coach you invite can follow along.")
-            .font(.caption).foregroundStyle(.secondary)
         Picker("Account", selection: $mode) {
             ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
         }

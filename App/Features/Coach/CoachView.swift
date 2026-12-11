@@ -30,7 +30,8 @@ struct CoachView: View {
                         case .active: ActiveCoachSection(link: link)
                         case .revoked: EmptyView()
                         }
-                    } else {
+                    } else if !Backend.isConfigured || account.isSignedIn {
+                        // Signed out, the sign-in card is the whole screen; inviting needs an account.
                         noCoach
                     }
                 }
@@ -75,11 +76,7 @@ struct CoachView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .disabled(Backend.isConfigured && !account.isSignedIn)
             .accessibilityIdentifier("inviteCoach")
-            if Backend.isConfigured && !account.isSignedIn {
-                Text("Sign in above to invite a coach.").font(.caption).foregroundStyle(.secondary)
-            }
         }
         .card()
     }
