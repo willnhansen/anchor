@@ -190,7 +190,7 @@ private struct PendingInviteCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Label("Waiting for \(link.coachName)", systemImage: "hourglass")
-                .font(.headline)
+                .brandFont(.headline)
             Text("Send this code to \(link.coachEmail). They enter it to accept.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -250,7 +250,7 @@ private struct ActiveCoachSection: View {
                         .frame(width: 44, height: 44)
                         .background(Circle().fill(Theme.accent))
                     VStack(alignment: .leading) {
-                        Text(link.coachName).font(.headline)
+                        Text(link.coachName).brandFont(.headline)
                         Text(link.coachEmail).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -320,7 +320,7 @@ private struct CoachPreview: View {
 
         VStack(alignment: .leading, spacing: 14) {
             Label("What \(firstName) sees", systemImage: "eye")
-                .font(.headline)
+                .brandFont(.headline)
 
             if link.receivesLapseAlerts {
                 lapseRow(status)

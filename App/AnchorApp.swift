@@ -28,8 +28,12 @@ struct AnchorApp: App {
         }
         // Navy titles (near-white in dark mode), to go with the harbour-green accent.
         let ink = UIColor(named: "Ink") ?? .label
-        UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: ink]
-        UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: ink]
+        UINavigationBar.appearance().largeTitleTextAttributes = [
+            .foregroundColor: ink, .font: BrandFont.uiFont(size: 34, style: .largeTitle)
+        ]
+        UINavigationBar.appearance().titleTextAttributes = [
+            .foregroundColor: ink, .font: BrandFont.uiFont(size: 17, style: .headline)
+        ]
         _account = State(initialValue: AccountStore())
         _sync = State(initialValue: SyncService(container: container))
     }

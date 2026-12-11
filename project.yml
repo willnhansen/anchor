@@ -35,6 +35,7 @@ targets:
       path: App/Resources/Info.plist
       properties:
         CFBundleDisplayName: Anchor
+        UIAppFonts: [Fraunces.ttf]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Empty unless Config/Secrets.xcconfig sets them; empty means offline-only.

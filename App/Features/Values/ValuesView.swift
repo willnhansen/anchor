@@ -26,9 +26,6 @@ struct ValuesView: View {
                             valueRow(value, week: week)
                         }
                         .onDelete(perform: delete)
-                    } footer: {
-                        Text("Aim for 3–5. Tap a value to change its icon, colour, or why it matters. "
-                             + "To delete a value, first move its habits to another value or delete them.")
                     }
 
                     if values.count < maxValues {
@@ -86,7 +83,7 @@ struct ValuesView: View {
                     .frame(width: 40, height: 40)
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(value.label).font(.headline)
+                    Text(value.label).brandFont(.headline)
                     if let why = value.why, !why.isEmpty {
                         Text(why).font(.caption).italic().foregroundStyle(.secondary).lineLimit(2)
                     }

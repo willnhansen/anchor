@@ -29,7 +29,7 @@ struct SignInForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label(resetting ? "Reset your password" : "Sign in to share with a coach", systemImage: "person.crop.circle")
-                .font(.headline)
+                .brandFont(.headline)
             if resetting { resetFields } else { accountFields }
             if let message {
                 Text(message.text)

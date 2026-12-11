@@ -30,7 +30,7 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
             VStack(spacing: 12) {
                 Text("Habits that mean something")
-                    .font(.largeTitle.bold())
+                    .brandFont(.largeTitle)
                     .foregroundStyle(Theme.ink)
                     .multilineTextAlignment(.center)
                 Text("Tie each habit to something you care about, and let someone you trust see how it's going.")
@@ -43,7 +43,7 @@ struct OnboardingView: View {
                 Button {
                     withAnimation { step = .values }
                 } label: {
-                    Text("Choose my values").frame(maxWidth: .infinity)
+                    Text("Choose my values").brandFont(.headline).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
@@ -68,7 +68,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("What matters to you?")
-                    .font(.title.bold())
+                    .brandFont(.title1)
                     .foregroundStyle(Theme.ink)
                 Text("Pick \(range.lowerBound)–\(range.upperBound). Every habit you add will serve one of these.")
                     .foregroundStyle(.secondary)
