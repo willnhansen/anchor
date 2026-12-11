@@ -75,14 +75,32 @@ enum SampleData {
         let chance: Double
     }
 
+    /// "Reset demo": erase everything on this device and go back to onboarding.
+    ///
+    /// Deletes object by object (a batch `delete(model:)` left the habits behind), in two steps:
+    /// the values first, which sends `RootView` back to onboarding and tears down the tabs, then
+    /// everything else once those views are gone, so no screen draws a deleted habit.
     @MainActor
     static func deleteAll(in context: ModelContext) {
-        try? context.delete(model: CheckIn.self)
-        try? context.delete(model: Habit.self)
-        try? context.delete(model: PersonalValue.self)
-        try? context.delete(model: TaskItem.self)
-        try? context.delete(model: CoachLink.self)
+        UserDefaults.standard.removeObject(forKey: "skippedValues")
+        erase(PersonalValue.self, in: context)
         try? context.save()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            erase(CheckIn.self, in: context)
+            erase(Habit.self, in: context)
+            erase(TaskItem.self, in: context)
+            erase(CoachLink.self, in: context)
+            try? context.save()
+            ReminderScheduler.shared.reschedule(in: context)
+        }
+    }
+
+    @MainActor
+    private static func erase<Model: PersistentModel>(_: Model.Type, in context: ModelContext) {
+        for object in (try? context.fetch(FetchDescriptor<Model>())) ?? [] {
+            context.delete(object)
+        }
     }
 }
 

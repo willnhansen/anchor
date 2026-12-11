@@ -76,6 +76,21 @@ final class HabitsTests: XCTestCase {
         XCTAssertTrue(app.buttons["habitTitle-\(habit)"].waitForNonExistence(timeout: 5))
     }
 
+    func testResetDemoLeavesNoSampleHabits() {
+        let app = launchWithSample()
+        app.tabBars.buttons["Values"].tap()
+        app.buttons["More"].tap()
+        app.buttons["Reset demo"].tap()
+        app.buttons["Erase everything"].tap()
+        XCTAssertTrue(app.buttons["Choose my values"].waitForExistence(timeout: 5), "back to onboarding")
+        app.buttons["Choose my values"].tap()
+        app.buttons["Health"].tap()
+        app.buttons["Continue with 1"].tap()
+        XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["No habits yet"].exists, "no sample habits survive the reset")
+        XCTAssertFalse(app.buttons["habitTitle-Lift"].exists)
+    }
+
     func testValueWhyShowsOnValues() {
         let app = launchWithSample()
         let why = "So I have energy for the people I love"
