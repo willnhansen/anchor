@@ -28,8 +28,12 @@ struct AnchorApp: App {
         }
         // Navy titles (near-white in dark mode), to go with the harbour-green accent.
         let ink = UIColor(named: "Ink") ?? .label
+        // A taller line gives the big title more room under the toolbar buttons.
+        let largeTitle = BrandFont.uiFont(size: 40, style: .largeTitle)
+        let titleLine = NSMutableParagraphStyle()
+        titleLine.minimumLineHeight = largeTitle.lineHeight + 14
         UINavigationBar.appearance().largeTitleTextAttributes = [
-            .foregroundColor: ink, .font: BrandFont.uiFont(size: 34, style: .largeTitle)
+            .foregroundColor: ink, .font: largeTitle, .paragraphStyle: titleLine
         ]
         UINavigationBar.appearance().titleTextAttributes = [
             .foregroundColor: ink, .font: BrandFont.uiFont(size: 17, style: .headline)

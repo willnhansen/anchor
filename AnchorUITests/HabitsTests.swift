@@ -57,6 +57,25 @@ final class HabitsTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["weeklyProgress-\(habit)"].exists, "goal survives archive and restore")
     }
 
+    func testSwipeToDeleteInManage() {
+        let app = launchWithSample()
+        let habit = "Lift"
+        XCTAssertTrue(app.buttons["habitTitle-\(habit)"].exists)
+
+        app.buttons["manageHabits"].tap()
+        let row = app.cells.containing(.staticText, identifier: habit).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.swipeLeft()
+        let deletes = app.buttons.matching(NSPredicate(format: "label == 'Delete'"))
+        XCTAssertTrue(deletes.firstMatch.waitForExistence(timeout: 3), "swiping left shows Delete")
+        deletes.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Delete this habit and its history?"].waitForExistence(timeout: 3), "delete asks first")
+        deletes.element(boundBy: deletes.count - 1).tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["habitTitle-\(habit)"].waitForNonExistence(timeout: 5))
+    }
+
     func testValueWhyShowsOnValues() {
         let app = launchWithSample()
         let why = "So I have energy for the people I love"

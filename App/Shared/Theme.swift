@@ -40,15 +40,21 @@ struct SuggestedValue: Hashable, Identifiable {
 /// Each value keeps its own colour from `ValuePalette`; these are for the app around them.
 /// Light and dark variants live in the asset catalog.
 enum Theme {
-    /// #234f31 harbour green. Set as the app's tint at the root, so `.tint`/`.accentColor` follow it.
+    /// #234f31 harbour green (seafoam #7fbfa4 in dark mode). Set as the app's tint at the root, so `.tint`/`.accentColor` follow it.
     static let accent = Color("AccentColor")
     /// #5c8265 sage, for tracks, chips and quiet fills. Too light for small text on white.
     static let sage = Color("Sage")
     /// #050d36 navy, for titles and big numbers.
     static let ink = Color("Ink")
-    /// Warm off-white page behind the cards (deep navy in dark mode).
+    /// Warm off-white page behind the cards (deep sea blue-green in dark mode).
     static let page = Color("Page")
     static let card = Color("Card")
+
+    /// Side margin and gap between cards, shared by every tab so they line up.
+    static let margin: CGFloat = 12
+    static let spacing: CGFloat = 12
+    /// Extra room between the large title and the first card.
+    static let titleGap: CGFloat = 10
 }
 
 /// A ring showing a 0…1 fraction.
@@ -107,18 +113,33 @@ struct CardBackground: ViewModifier {
 extension View {
     func card() -> some View { modifier(CardBackground()) }
 
-    /// Sailcloth page behind a scrolling screen of cards.
+    /// Sailcloth page (with chart contours) behind a scrolling screen of cards.
     func themedScreen() -> some View {
-        background(Theme.page.ignoresSafeArea())
+        background(PageBackground())
+            .contentMargins(.top, Theme.titleGap, for: .scrollContent)
     }
 
     /// Sailcloth page behind a List or Form. Pair with `themedRows()` on the content.
     func themedList() -> some View {
-        scrollContentBackground(.hidden).background(Theme.page.ignoresSafeArea())
+        scrollContentBackground(.hidden)
+            .background(PageBackground())
+            .contentMargins(.top, Theme.titleGap, for: .scrollContent)
+            .modifier(ListMargins())
     }
 
     /// Card-coloured rows; apply to a List's or Form's content (a Group of sections works).
     func themedRows() -> some View {
         listRowBackground(Theme.card)
+    }
+}
+
+/// Lists use the same side margin as the card screens (iOS 26 and later; earlier versions keep the system inset).
+private struct ListMargins: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.listSectionMargins(.horizontal, Theme.margin)
+        } else {
+            content
+        }
     }
 }

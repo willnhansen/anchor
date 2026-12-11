@@ -75,20 +75,20 @@ struct ValuesView: View {
                 Image(systemName: value.symbol)
                     .font(.title3)
                     .foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color))
+                    .frame(width: 44, height: 44)
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(color))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(value.label).brandFont(.headline)
+                    Text(value.label).brandFont(.title3, weight: 600)
                     if habits.isEmpty {
                         Text("No habits yet").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
                 ZStack {
-                    ProgressRing(fraction: completion.fraction, color: color, lineWidth: 5)
-                    Text(completion.percent).font(.caption2.weight(.semibold).monospacedDigit())
+                    ProgressRing(fraction: completion.fraction, color: color, lineWidth: 6)
+                    Text(completion.percent).font(.caption.weight(.semibold).monospacedDigit())
                 }
-                .frame(width: 42, height: 42)
+                .frame(width: 50, height: 50)
             }
             if let why = value.why?.trimmingCharacters(in: .whitespacesAndNewlines), !why.isEmpty {
                 whyQuote(why, color: color)
@@ -101,12 +101,12 @@ struct ValuesView: View {
                             Spacer()
                             Text(habit.goalSummary(calendar: calendar)).foregroundStyle(.secondary)
                         }
-                        .font(.subheadline)
+                        .font(.callout)
                     }
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
         .contentShape(Rectangle())
         .onTapGesture { editing = .edit(value) }
         .accessibilityAddTraits(.isButton)

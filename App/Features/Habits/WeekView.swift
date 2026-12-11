@@ -23,7 +23,7 @@ struct WeekView: View {
         let snapshots = habits.map(\.snapshot)
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: Theme.spacing) {
                     WeekHeader(days: days, weekOffset: $weekOffset, overall: ProgressCalculator.overall(
                         snapshots, in: days, calendar: calendar
                     ))
@@ -43,7 +43,7 @@ struct WeekView: View {
                         ValueSummary(values: values, snapshots: snapshots, days: days)
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, Theme.margin)
                 .padding(.bottom, 24)
             }
             .themedScreen()
@@ -75,7 +75,7 @@ struct WeekView: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             AnchorMark(color: Theme.sage).frame(width: 40, height: 40).accessibilityHidden(true)
-            Text("No habits yet").brandFont(.headline)
+            Text("No habits yet").brandFont(.title3, weight: 600)
             Button("Add a habit") { editor = .new }
                 .buttonStyle(.borderedProminent)
         }
@@ -95,13 +95,13 @@ private struct WeekHeader: View {
     var body: some View {
         HStack(spacing: 16) {
             ZStack {
-                ProgressRing(fraction: overall.fraction, lineWidth: 9, track: Theme.sage.opacity(0.22))
+                ProgressRing(fraction: overall.fraction, lineWidth: 10, track: Theme.sage.opacity(0.22))
                 Text(overall.percent).font(.headline.monospacedDigit()).foregroundStyle(Theme.ink)
             }
-            .frame(width: 64, height: 64)
+            .frame(width: 72, height: 72)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(rangeText).brandFont(.headline).foregroundStyle(Theme.ink)
+                Text(rangeText).brandFont(.title3, weight: 600).foregroundStyle(Theme.ink)
                 Text("\(overall.completed) of \(overall.scheduled) check-ins")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -163,12 +163,12 @@ private struct HabitGrid: View {
                 let isToday = day == today
                 VStack(spacing: 2) {
                     Text(calendar.veryShortWeekdaySymbols[day.weekday(in: calendar) - 1])
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     Text("\(day.day)")
-                        .font(.subheadline.weight(isToday ? .bold : .regular).monospacedDigit())
+                        .font(.body.weight(isToday ? .bold : .regular).monospacedDigit())
                         .foregroundStyle(isToday ? Color.white : Color.primary)
-                        .frame(width: 28, height: 28)
+                        .frame(width: 32, height: 32)
                         .background(Circle().fill(isToday ? Theme.accent : .clear))
                 }
                 .frame(maxWidth: .infinity)
@@ -189,14 +189,14 @@ private struct HabitRow: View {
         let color = ValuePalette.color(for: habit.value)
         let snapshot = habit.snapshot
         let streak = ProgressCalculator.currentStreak(for: snapshot, today: today, calendar: calendar)
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Button(action: onOpen) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         Image(systemName: habit.value?.symbol ?? "circle")
-                            .font(.caption)
+                            .font(.subheadline)
                             .foregroundStyle(color)
-                        Text(habit.name).brandFont(.subheadline, weight: 500)
+                        Text(habit.name).brandFont(.body, weight: 600)
                             .foregroundStyle(.primary)
                     }
                 }
@@ -259,9 +259,9 @@ private struct CheckCell: View {
                 switch state {
                 case .done:
                     Circle().fill(color)
-                    Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white)
+                    Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(.white)
                 case .open:
-                    Circle().strokeBorder(color, lineWidth: 2)
+                    Circle().strokeBorder(color, lineWidth: 2.5)
                 case .missed:
                     Circle().strokeBorder(Color.secondary.opacity(0.35), lineWidth: 1.5)
                 case .future:
@@ -270,7 +270,7 @@ private struct CheckCell: View {
                     Circle().fill(Color.secondary.opacity(0.25)).frame(width: 6, height: 6)
                 }
             }
-            .frame(width: 34, height: 34)
+            .frame(width: 40, height: 40)
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -291,7 +291,7 @@ private struct ValueSummary: View {
     var body: some View {
         let byValue = ProgressCalculator.completionByValue(snapshots, in: days, calendar: calendar)
         VStack(alignment: .leading, spacing: 14) {
-            Text("By value").brandFont(.headline).foregroundStyle(Theme.ink)
+            Text("By value").brandFont(.title3, weight: 600).foregroundStyle(Theme.ink)
             ForEach(values) { value in
                 let completion = byValue[value.id] ?? Completion()
                 let color = ValuePalette.color(value.colorIndex)

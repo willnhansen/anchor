@@ -22,7 +22,7 @@ struct CoachView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: Theme.spacing) {
                     if Backend.isConfigured { AccountCard() } else { demoBanner }
                     if let link = current {
                         switch link.status {
@@ -35,10 +35,10 @@ struct CoachView: View {
                         noCoach
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, Theme.margin)
                 .padding(.bottom, 24)
                 if account.isSignedIn {
-                    CoachingSection().padding(.horizontal).padding(.bottom, 24)
+                    CoachingSection().padding(.horizontal, Theme.margin).padding(.bottom, 24)
                 }
             }
             .themedScreen()
@@ -187,7 +187,7 @@ private struct PendingInviteCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Label("Waiting for \(link.coachName)", systemImage: "hourglass")
-                .brandFont(.headline)
+                .brandFont(.title3, weight: 600)
             Text("Send this code to \(link.coachEmail). They enter it to accept.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -238,7 +238,7 @@ private struct ActiveCoachSection: View {
     @State private var confirmingRevoke = false
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Theme.spacing) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     Text(initials)
@@ -247,7 +247,7 @@ private struct ActiveCoachSection: View {
                         .frame(width: 44, height: 44)
                         .background(Circle().fill(Theme.accent))
                     VStack(alignment: .leading) {
-                        Text(link.coachName).brandFont(.headline)
+                        Text(link.coachName).brandFont(.title3, weight: 600)
                         Text(link.coachEmail).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -317,7 +317,7 @@ private struct CoachPreview: View {
 
         VStack(alignment: .leading, spacing: 14) {
             Label("What \(firstName) sees", systemImage: "eye")
-                .brandFont(.headline)
+                .brandFont(.title3, weight: 600)
 
             if link.receivesLapseAlerts {
                 lapseRow(status)

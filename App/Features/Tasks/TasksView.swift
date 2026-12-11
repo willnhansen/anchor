@@ -80,7 +80,7 @@ private struct TaskRow: View {
                 CalendarService.shared.update(task, doneChanged: true)
             } label: {
                 Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
+                    .font(.title)
                     .foregroundStyle(task.isDone ? Theme.accent : Color.secondary)
             }
             .buttonStyle(.plain)
@@ -91,6 +91,7 @@ private struct TaskRow: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(task.title)
+                            .brandFont(.body, weight: 600)
                             .strikethrough(task.isDone)
                             .foregroundStyle(task.isDone ? .secondary : .primary)
                         HStack(spacing: 4) {
@@ -98,7 +99,7 @@ private struct TaskRow: View {
                             Text("·")
                             Text(task.dueDate, format: .dateTime.weekday().month().day().hour().minute())
                         }
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(isOverdue ? .red : .secondary)
                     }
                     Spacer()

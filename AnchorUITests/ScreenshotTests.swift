@@ -27,6 +27,18 @@ final class ScreenshotTests: XCTestCase {
         snap(app, "01b-week-empty")
     }
 
+    /// The `-demo` launch used for live demos, which comes with an active sample coach.
+    func testDemoCoach() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo"]
+        app.launch()
+        app.tabBars.buttons["Coach"].tap()
+        XCTAssertTrue(app.staticTexts["Sam Rivera"].waitForExistence(timeout: 5), "demo data includes a coach")
+        snap(app, "13-demo-coach")
+        app.swipeUp()
+        snap(app, "14-demo-coach-sees")
+    }
+
     func testDemoWalkthrough() {
         let app = XCUIApplication()
         app.launchArguments = ["-uitesting"]

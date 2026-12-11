@@ -5,7 +5,12 @@ import AnchorCore
 /// Seeds a realistic two-week history so the demo has something to show.
 enum SampleData {
     @MainActor
-    static func load(into context: ModelContext, calendar: Calendar = .current, today: DayKey? = nil) {
+    /// `includeCoach` adds an already-active sample coach (on this device only, never synced).
+    /// UI tests leave it out so they can walk through inviting one.
+    static func load(
+        into context: ModelContext, calendar: Calendar = .current, today: DayKey? = nil,
+        includeCoach: Bool = !ProcessInfo.processInfo.arguments.contains("-uitesting")
+    ) {
         let today = today ?? .today(calendar: calendar)
 
         let health = PersonalValue(label: "Health", symbol: "heart.fill", colorIndex: 0, sortOrder: 0)
@@ -48,6 +53,16 @@ enum SampleData {
         ]
         for task in tasks {
             context.insert(TaskItem(title: task.0, dueDate: now.addingTimeInterval(task.1)))
+        }
+        if includeCoach {
+            let coach = CoachLink(
+                coachName: "Sam Rivera", coachEmail: "sam@example.com",
+                canViewProgress: true, receivesLapseAlerts: true, lapseThresholdDays: 2
+            )
+            coach.status = .active
+            coach.createdAt = now.addingTimeInterval(-10 * 86_400)
+            coach.activatedAt = now.addingTimeInterval(-9 * 86_400)
+            context.insert(coach)
         }
         try? context.save()
     }

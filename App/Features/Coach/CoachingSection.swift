@@ -10,7 +10,7 @@ struct CoachingSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("People you coach", systemImage: "person.2")
-                .brandFont(.headline)
+                .brandFont(.title3, weight: 600)
 
             if sync.clients.isEmpty {
                 Text("When someone invites you, enter their code here.")
@@ -109,7 +109,7 @@ struct CoachOnlyHomeView: View {
                         .font(.subheadline)
                         .padding(.top, 8)
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, Theme.margin)
             }
             .themedScreen()
             .navigationTitle("Coaching")
