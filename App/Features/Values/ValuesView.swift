@@ -16,7 +16,9 @@ struct ValuesView: View {
     private let maxValues = 5
 
     var body: some View {
-        let week = WeekCalendar.week(containing: .today(calendar: calendar), calendar: calendar)
+        let today = DayKey.today(calendar: calendar)
+        // Progress so far this week, not counting days still to come.
+        let week = WeekCalendar.week(containing: today, calendar: calendar).filter { $0 <= today }
         NavigationStack {
             List {
                 Group {

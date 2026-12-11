@@ -123,7 +123,7 @@ private struct ClientWeekCard: View {
         let today = DayKey.today(calendar: calendar)
         let week = WeekCalendar.week(containing: today, calendar: calendar)
         let snapshots = progress.snapshots
-        let byValue = ProgressCalculator.completionByValue(snapshots, in: week, calendar: calendar)
+        let byValue = ProgressCalculator.completionByValue(snapshots, in: week.filter { $0 <= today }, calendar: calendar)
 
         VStack(alignment: .leading, spacing: 12) {
             Text("This week").brandFont(.title3, weight: 600)

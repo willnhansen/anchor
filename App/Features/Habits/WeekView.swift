@@ -18,6 +18,8 @@ struct WeekView: View {
 
     private var today: DayKey { .today(calendar: calendar) }
     private var days: [DayKey] { WeekCalendar.week(offset: weekOffset, from: today, calendar: calendar) }
+    /// The week up to today: progress counts only days that have happened.
+    private var daysSoFar: [DayKey] { days.filter { $0 <= today } }
 
     var body: some View {
         let snapshots = habits.map(\.snapshot)
@@ -25,7 +27,7 @@ struct WeekView: View {
             ScrollView {
                 VStack(spacing: Theme.spacing) {
                     WeekHeader(days: days, weekOffset: $weekOffset, overall: ProgressCalculator.overall(
-                        snapshots, in: days, calendar: calendar
+                        snapshots, in: daysSoFar, calendar: calendar
                     ))
                     if habits.isEmpty {
                         emptyState
@@ -40,7 +42,7 @@ struct WeekView: View {
                         } onOpen: { habit in
                             detail = habit
                         }
-                        ValueSummary(values: values, snapshots: snapshots, days: days)
+                        ValueSummary(values: values, snapshots: snapshots, days: daysSoFar)
                     }
                 }
                 .padding(.horizontal, Theme.margin)
