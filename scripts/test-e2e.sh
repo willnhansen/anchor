@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end UI tests against the local Supabase stack.
-#   ./scripts/test-e2e.sh             invite, accept, and restore-from-server
+#   ./scripts/test-e2e.sh             invite, accept, restore-from-server, goal + why across devices
 #   ./scripts/test-e2e.sh --offline   check-ins made during a server outage sync afterwards
 # Needs: `supabase start`, `supabase functions serve` (another terminal), Xcode.
 set -euo pipefail
@@ -16,7 +16,8 @@ DEST="platform=iOS Simulator,name=$DEVICE"
 
 if [[ $OFFLINE == 0 ]]; then
   TEST_RUNNER_ANCHOR_E2E=1 exec xcodebuild -project Anchor.xcodeproj -scheme Anchor -destination "$DEST" \
-    -derivedDataPath build -only-testing:AnchorUITests/BackendE2ETests/testInviteAcceptAndRestore test "$@"
+    -derivedDataPath build -only-testing:AnchorUITests/BackendE2ETests/testInviteAcceptAndRestore \
+    -only-testing:AnchorUITests/BackendE2ETests/testGoalAndWhySyncAcrossDevices test "$@"
 fi
 
 DB=supabase_db_anchor

@@ -45,6 +45,10 @@ struct ValueEditorView: View {
                         .onChange(of: why) { _, new in
                             if new.count > Self.whyLimit { why = String(new.prefix(Self.whyLimit)) }
                         }
+                    if !why.isEmpty {
+                        Button("Clear", role: .destructive) { why = "" }
+                            .accessibilityIdentifier("clearWhy")
+                    }
                 } header: {
                     Text("Why it matters")
                 } footer: {

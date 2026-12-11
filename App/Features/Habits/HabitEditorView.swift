@@ -29,12 +29,18 @@ struct HabitEditorView: View {
     @State private var customDays: Set<Int> = Set(2...6)
     @State private var weeklyTarget = 3
     @State private var remind = false
-    @State private var reminderTime = Calendar.current.date(from: DateComponents(hour: 8, minute: 0)) ?? .now
+    @State private var reminderTime = Self.defaultReminderTime
     @State private var confirmingDelete = false
 
     private enum Preset: String, CaseIterable, Identifiable {
         case daily = "Every day", weekdays = "Weekdays", custom = "Pick days", perWeek = "Per week"
         var id: String { rawValue }
+    }
+
+    /// 8:00, or under `-reminderSoon` (UI tests) about a minute from now so a reminder can be seen firing.
+    private static var defaultReminderTime: Date {
+        if ProcessInfo.processInfo.arguments.contains("-reminderSoon") { return .now.addingTimeInterval(70) }
+        return Calendar.current.date(from: DateComponents(hour: 8, minute: 0)) ?? .now
     }
 
     private var editingHabit: Habit? {

@@ -54,6 +54,7 @@ supabase functions serve        # Edge Functions, in another terminal
 supabase test db                # RLS + schema tests (pgTAP)
 ./scripts/test-functions.sh     # invite-coach / accept-invite integration tests
 ./scripts/test-calendar.sh      # tasks ↔ simulator Calendar both ways (checks the calendar DB)
+./scripts/test-reminders.sh     # habit reminder: permission prompt, then the notification arrives (~2 min)
 ./scripts/test-e2e.sh           # UI: sign up, sync, invite, accept, restore from server
 ./scripts/test-e2e.sh --offline # UI: a check-off made during a server outage syncs afterwards
 ```
