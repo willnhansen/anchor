@@ -57,7 +57,7 @@ struct HabitDetailView: View {
                 .frame(width: 44, height: 44)
                 .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(color))
             VStack(alignment: .leading, spacing: 2) {
-                Text(habit.name).font(.headline)
+                Text(habit.name).brandFont(.headline)
                 Text([habit.value?.label, habit.goalSummary(calendar: calendar)].compactMap { $0 }.joined(separator: " · "))
                     .font(.subheadline).foregroundStyle(.secondary)
                 if let why = habit.value?.why, !why.isEmpty {

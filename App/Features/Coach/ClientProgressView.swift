@@ -51,7 +51,7 @@ struct ClientProgressView: View {
         VStack(alignment: .leading, spacing: 8) {
             if let status = link.lapseStatus() {
                 LapseBadge(status: status, firstName: firstName)
-                    .font(.headline)
+                    .brandFont(.headline)
                 if let lastSeen = link.lastSeenAt {
                     Text("Last opened Anchor \(lastSeen, format: .relative(presentation: .named))")
                         .accessibilityIdentifier("clientLastSeen")
@@ -59,7 +59,7 @@ struct ClientProgressView: View {
                 Text(lastCheckInText)
                 Text("You're alerted after \(link.lapseThresholdDays) quiet day\(link.lapseThresholdDays == 1 ? "" : "s").")
             } else {
-                Label("No activity shared", systemImage: "eye.slash").font(.headline)
+                Label("No activity shared", systemImage: "eye.slash").brandFont(.headline)
             }
         }
         .font(.subheadline)
@@ -126,7 +126,7 @@ private struct ClientWeekCard: View {
         let byValue = ProgressCalculator.completionByValue(snapshots, in: week, calendar: calendar)
 
         VStack(alignment: .leading, spacing: 12) {
-            Text("This week").font(.headline)
+            Text("This week").brandFont(.headline)
             if snapshots.isEmpty {
                 Text("No habits yet.").font(.subheadline).foregroundStyle(.secondary)
             }
@@ -245,7 +245,7 @@ private struct ClientTrendCard: View {
         let snapshots = progress.snapshots
 
         VStack(alignment: .leading, spacing: 10) {
-            Text("Last 4 weeks").font(.headline)
+            Text("Last 4 weeks").brandFont(.headline)
             ForEach((-3...0), id: \.self) { offset in
                 let week = WeekCalendar.week(offset: offset, from: today, calendar: calendar)
                     .filter { $0 <= today }

@@ -10,7 +10,7 @@ struct CoachingSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("People you coach", systemImage: "person.2")
-                .font(.headline)
+                .brandFont(.headline)
 
             if sync.clients.isEmpty {
                 Text("When someone invites you, enter their code here.")

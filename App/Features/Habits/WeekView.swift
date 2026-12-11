@@ -75,7 +75,7 @@ struct WeekView: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             AnchorMark(color: Theme.sage).frame(width: 40, height: 40).accessibilityHidden(true)
-            Text("No habits yet").font(.headline)
+            Text("No habits yet").brandFont(.headline)
             Text("Add one small daily habit for each of your values.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -105,7 +105,7 @@ private struct WeekHeader: View {
             .frame(width: 64, height: 64)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(rangeText).font(.headline).foregroundStyle(Theme.ink)
+                Text(rangeText).brandFont(.headline).foregroundStyle(Theme.ink)
                 Text("\(overall.completed) of \(overall.scheduled) check-ins")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -200,7 +200,7 @@ private struct HabitRow: View {
                         Image(systemName: habit.value?.symbol ?? "circle")
                             .font(.caption)
                             .foregroundStyle(color)
-                        Text(habit.name).font(.subheadline.weight(.medium))
+                        Text(habit.name).brandFont(.subheadline, weight: 500)
                             .foregroundStyle(.primary)
                     }
                 }
@@ -295,7 +295,7 @@ private struct ValueSummary: View {
     var body: some View {
         let byValue = ProgressCalculator.completionByValue(snapshots, in: days, calendar: calendar)
         VStack(alignment: .leading, spacing: 14) {
-            Text("By value").font(.headline).foregroundStyle(Theme.ink)
+            Text("By value").brandFont(.headline).foregroundStyle(Theme.ink)
             ForEach(values) { value in
                 let completion = byValue[value.id] ?? Completion()
                 let color = ValuePalette.color(value.colorIndex)

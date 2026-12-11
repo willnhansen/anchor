@@ -83,7 +83,7 @@ struct ValuesView: View {
                     .frame(width: 40, height: 40)
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(value.label).font(.headline)
+                    Text(value.label).brandFont(.headline)
                     if let why = value.why, !why.isEmpty {
                         Text(why).font(.caption).italic().foregroundStyle(.secondary).lineLimit(2)
                     }
