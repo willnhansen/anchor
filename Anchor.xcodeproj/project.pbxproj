@@ -31,6 +31,7 @@
 		E38F037846A9175D33915ABC /* AnchorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EEEE45482CB7751C4F6B8DF /* AnchorApp.swift */; };
 		E96F650BDAB6DB24569FCF0D /* SyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68D6B4B564E147014711F89A /* SyncService.swift */; };
 		EA62517D798671B94AA459AE /* AnchorCore in Frameworks */ = {isa = PBXBuildFile; productRef = CA6FB21F5AD3F2DAAFEF9367 /* AnchorCore */; };
+		EB5596F7DB7A16DC8BE4A150 /* TaskEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6439F67C6E54848577D510 /* TaskEditorView.swift */; };
 		EB6CD861D62DC83F4EBCDD4B /* ClientProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B81F82FD87ED8B5A6B88F7 /* ClientProgressView.swift */; };
 		F78EE961E5E574EEF5FE8434 /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3140B974EA02DF8D87711EB2 /* AccountStore.swift */; };
 /* End PBXBuildFile section */
@@ -64,6 +65,7 @@
 		68D6B4B564E147014711F89A /* SyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncService.swift; sourceTree = "<group>"; };
 		8143D31839F0B5874347D83F /* BackendE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendE2ETests.swift; sourceTree = "<group>"; };
 		8E52F2DA77F3E408F2408CBC /* AnchorUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnchorUITests.swift; sourceTree = "<group>"; };
+		8E6439F67C6E54848577D510 /* TaskEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEditorView.swift; sourceTree = "<group>"; };
 		9854A2A2BE59E208BC44E433 /* CoachingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingSection.swift; sourceTree = "<group>"; };
 		9C3A9A319F61B281BF59AC3F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A0B81F82FD87ED8B5A6B88F7 /* ClientProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClientProgressView.swift; sourceTree = "<group>"; };
@@ -132,6 +134,7 @@
 		22CDD31DF44BB52C118BD355 /* Tasks */ = {
 			isa = PBXGroup;
 			children = (
+				8E6439F67C6E54848577D510 /* TaskEditorView.swift */,
 				229E311DDBB79C3FB2974354 /* TasksView.swift */,
 			);
 			path = Tasks;
@@ -380,6 +383,7 @@
 				358872DE4FE2FB2336D92AE3 /* SyncService+Coach.swift in Sources */,
 				64D61DB1B73A2378C6801D1B /* SyncService+Pull.swift in Sources */,
 				E96F650BDAB6DB24569FCF0D /* SyncService.swift in Sources */,
+				EB5596F7DB7A16DC8BE4A150 /* TaskEditorView.swift in Sources */,
 				39EFA7D0513AA49F1A401824 /* TasksView.swift in Sources */,
 				046EADA515B228A578E5FE03 /* Theme.swift in Sources */,
 				1109B3317DEF98F0B455CA37 /* ValuesView.swift in Sources */,

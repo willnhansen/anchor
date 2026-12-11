@@ -18,6 +18,8 @@ DB="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Calendar/Ca
 TITLE="Anchor cal $(date +%s)"
 LOG="$(mktemp)"
 xcrun simctl privacy "$UDID" reset calendar dev.willhansen.Anchor 2>/dev/null || true
+# The test runner plays the Calendar app (edits events directly), so it needs access up front.
+xcrun simctl privacy "$UDID" grant calendar dev.willhansen.AnchorUITests.xctrunner
 
 # Watch: one line per distinct state of events whose title contains $TITLE.
 (
@@ -43,14 +45,28 @@ wait $WATCH 2>/dev/null || true
 
 echo "Calendar database states (title | calendar | reminders):"
 cat "$LOG"
-# Expect: none → open event with a reminder → ticked with 0 reminders → none.
-python3 -I - "$LOG" "$TITLE" <<'EOF'
+# Expect, in order: created (with a reminder) -> ticked (no reminder) -> open again -> renamed in
+# the app -> renamed in Calendar -> ticked in Calendar -> deleted in Calendar (none).
+python3 -I - "$LOG" "$TITLE" <<'PY'
 import sys
 states = [l.strip() for l in open(sys.argv[1]) if l.strip()]
-title = sys.argv[2]
-opened = [s for s in states if s.startswith(title + "|") and int(s.rsplit("|", 1)[1]) >= 1]
-ticked = [s for s in states if s.startswith("✓ " + title + "|") and s.endswith("|0")]
-ok = opened and ticked and states[-1] == "(none)" and states.index(opened[0]) < states.index(ticked[0])
-print("PASS: event created, ticked, removed" if ok else "FAIL: unexpected calendar states")
+t = sys.argv[2]
+def title(s): return s.rsplit("|", 2)[0]
+def alarms(s): return int(s.rsplit("|", 1)[1])
+want = [
+    ("created", lambda s: title(s) == t and alarms(s) >= 1),
+    ("ticked in app", lambda s: title(s) == "\u2713 " + t and alarms(s) == 0),
+    ("unticked in app", lambda s: title(s) == t and alarms(s) >= 1),
+    ("renamed in app", lambda s: title(s) == t + " renamed"),
+    ("renamed in Calendar", lambda s: title(s) == t + " from calendar"),
+    ("ticked in Calendar", lambda s: title(s) == "\u2713 " + t + " from calendar"),
+    ("deleted", lambda s: s == "(none)"),
+]
+i = 0
+for s in states:
+    if i < len(want) and s != "(none)" and want[i][1](s) or (i == len(want) - 1 and s == "(none)"):
+        print("  ok:", want[i][0]); i += 1
+ok = i == len(want) and states[-1] == "(none)"
+print("PASS: task and event stayed in step" if ok else "FAIL: stuck before " + want[min(i, len(want) - 1)][0])
 sys.exit(0 if ok else 1)
-EOF
+PY

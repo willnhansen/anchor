@@ -1,12 +1,15 @@
 import SwiftUI
 import SwiftData
 import EventKit
+import Combine
 
 /// One-off tasks with due dates. These, and only these, can go to the user's calendar.
 struct TasksView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \TaskItem.dueDate) private var tasks: [TaskItem]
+    @Environment(\.scenePhase) private var scenePhase
     @State private var addingTask = false
+    @State private var editing: TaskItem?
 
     private var open: [TaskItem] { tasks.filter { !$0.isDone } }
     private var done: [TaskItem] { tasks.filter(\.isDone) }
@@ -23,21 +26,15 @@ struct TasksView: View {
                 }
                 if !open.isEmpty {
                     Section("Upcoming") {
-                        ForEach(open) { TaskRow(task: $0) }
+                        ForEach(open) { task in TaskRow(task: task) { editing = task } }
                             .onDelete { delete(open, at: $0) }
                     }
                 }
                 if !done.isEmpty {
                     Section("Done") {
-                        ForEach(done) { TaskRow(task: $0) }
+                        ForEach(done) { task in TaskRow(task: task) { editing = task } }
                             .onDelete { delete(done, at: $0) }
                     }
-                }
-                Section {
-                } footer: {
-                    Label("Only tasks go to your calendar, and they stay in step: done tasks are ticked there, deleted ones removed. "
-                          + "Habits never go to the calendar, so it keeps showing real commitments.",
-                          systemImage: "info.circle")
                 }
             }
             .navigationTitle("Tasks")
@@ -46,8 +43,17 @@ struct TasksView: View {
                     Button { addingTask = true } label: { Label("Add task", systemImage: "plus") }
                 }
             }
-            .sheet(isPresented: $addingTask) { TaskEditorView() }
+            .sheet(isPresented: $addingTask) { TaskEditorView(task: nil) }
+            .sheet(item: $editing) { TaskEditorView(task: $0) }
+            // Edits made in the Calendar app come back here.
+            .onAppear(perform: pullCalendarChanges)
+            .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in pullCalendarChanges() }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { pullCalendarChanges() } }
         }
+    }
+
+    private func pullCalendarChanges() {
+        if CalendarService.shared.pullChanges(into: tasks) { try? context.save() }
     }
 
     private func delete(_ list: [TaskItem], at offsets: IndexSet) {
@@ -61,12 +67,13 @@ struct TasksView: View {
 
 private struct TaskRow: View {
     @Bindable var task: TaskItem
+    var edit: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
             Button {
                 task.isDone.toggle()
-                CalendarService.shared.update(task)
+                CalendarService.shared.update(task, doneChanged: true)
             } label: {
                 Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
@@ -75,19 +82,28 @@ private struct TaskRow: View {
             .buttonStyle(.plain)
             .sensoryFeedback(.impact(weight: .light), trigger: task.isDone)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(task.title)
-                    .strikethrough(task.isDone)
-                    .foregroundStyle(task.isDone ? .secondary : .primary)
-                HStack(spacing: 4) {
-                    Text(task.dueDate, format: .relative(presentation: .named))
-                    Text("·")
-                    Text(task.dueDate, format: .dateTime.weekday().month().day().hour().minute())
+            // Tap the text to edit; the circle stays a one-tap check-off.
+            Button(action: edit) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(task.title)
+                            .strikethrough(task.isDone)
+                            .foregroundStyle(task.isDone ? .secondary : .primary)
+                        HStack(spacing: 4) {
+                            Text(task.dueDate, format: .relative(presentation: .named))
+                            Text("·")
+                            Text(task.dueDate, format: .dateTime.weekday().month().day().hour().minute())
+                        }
+                        .font(.caption)
+                        .foregroundStyle(isOverdue ? .red : .secondary)
+                    }
+                    Spacer()
                 }
-                .font(.caption)
-                .foregroundStyle(isOverdue ? .red : .secondary)
+                .contentShape(Rectangle())
             }
-            Spacer()
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("editTask-\(task.title)")
+
             if task.calendarEventID != nil {
                 Image(systemName: "calendar")
                     .foregroundStyle(.secondary)
@@ -97,107 +113,6 @@ private struct TaskRow: View {
     }
 
     private var isOverdue: Bool { !task.isDone && task.dueDate < .now }
-}
-
-private struct TaskEditorView: View {
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var title = ""
-    @State private var due = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
-    @State private var addToCalendar = true
-    @State private var saving = false
-    @State private var errorMessage: String?
-    @AppStorage(CalendarService.calendarKey) private var calendarID = ""
-    @State private var calendars: [(account: String, calendars: [EKCalendar])] = []
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                TextField("What needs doing?", text: $title)
-                DatePicker("Due", selection: $due)
-                Section {
-                    Toggle("Add to Calendar", isOn: $addToCalendar)
-                    if addToCalendar { calendarChoice }
-                } footer: {
-                    if addToCalendar {
-                        Text("Any calendar on this iPhone works, including Google and Outlook ones added in "
-                             + "Settings › Apps › Calendar › Calendar Accounts.")
-                    }
-                }
-            }
-            .onAppear(perform: loadCalendars)
-            .navigationTitle("New task")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { Task { await save() } }
-                        .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || saving)
-                }
-            }
-            .alert("Saved without calendar", isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )) {
-                Button("OK") { errorMessage = nil; dismiss() }
-            } message: {
-                Text(errorMessage ?? "")
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var calendarChoice: some View {
-        if calendars.isEmpty {
-            Button("Choose calendar…") {
-                Task {
-                    if await CalendarService.shared.requestAccess() { loadCalendars() }
-                }
-            }
-            .accessibilityIdentifier("chooseCalendar")
-        } else {
-            Picker("Calendar", selection: $calendarID) {
-                Text("Phone's default calendar").tag("")
-                ForEach(calendars, id: \.account) { group in
-                    Section(group.account) {
-                        ForEach(group.calendars, id: \.calendarIdentifier) { calendar in
-                            Label {
-                                Text(calendar.title)
-                            } icon: {
-                                Image(systemName: "circle.fill").foregroundStyle(Color(cgColor: calendar.cgColor))
-                            }
-                            .tag(calendar.calendarIdentifier)
-                        }
-                    }
-                }
-            }
-            .accessibilityIdentifier("calendarPicker")
-        }
-    }
-
-    private func loadCalendars() {
-        calendars = CalendarService.shared.writableCalendars()
-        // A calendar that's gone (account removed) falls back to the default.
-        let ids = calendars.flatMap(\.calendars).map(\.calendarIdentifier)
-        if !calendarID.isEmpty, !calendars.isEmpty, !ids.contains(calendarID) { calendarID = "" }
-    }
-
-    private func save() async {
-        saving = true
-        let task = TaskItem(title: title.trimmingCharacters(in: .whitespaces), dueDate: due)
-        context.insert(task)
-        if addToCalendar {
-            do {
-                task.calendarEventID = try await CalendarService.shared.addEvent(for: task)
-            } catch {
-                try? context.save()
-                errorMessage = error.localizedDescription
-                return
-            }
-        }
-        try? context.save()
-        dismiss()
-    }
 }
 
 #Preview {
