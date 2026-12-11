@@ -111,6 +111,7 @@ struct CoachOnlyHomeView: View {
                 }
                 .padding(.horizontal)
             }
+            .themedScreen()
             .navigationTitle("Coaching")
         }
     }

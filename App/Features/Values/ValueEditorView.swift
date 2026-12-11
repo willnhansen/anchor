@@ -25,76 +25,80 @@ struct ValueEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    HStack(spacing: 12) {
-                        Image(systemName: symbol)
-                            .font(.title2).foregroundStyle(.white)
-                            .frame(width: 48, height: 48)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(ValuePalette.color(colorIndex)))
-                        TextField("Name", text: $label)
-                            .font(.headline)
-                            .accessibilityIdentifier("valueLabel")
-                    }
-                }
-
-                Section {
-                    TextField("e.g. So I have energy for my kids", text: $why, axis: .vertical)
-                        .lineLimit(2...4)
-                        .accessibilityIdentifier("valueWhy")
-                        .onChange(of: why) { _, new in
-                            if new.count > Self.whyLimit { why = String(new.prefix(Self.whyLimit)) }
+                Group {
+                    Section {
+                        HStack(spacing: 12) {
+                            Image(systemName: symbol)
+                                .font(.title2).foregroundStyle(.white)
+                                .frame(width: 48, height: 48)
+                                .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(ValuePalette.color(colorIndex)))
+                            TextField("Name", text: $label)
+                                .font(.headline)
+                                .accessibilityIdentifier("valueLabel")
                         }
-                    if !why.isEmpty {
-                        Button("Clear", role: .destructive) { why = "" }
-                            .accessibilityIdentifier("clearWhy")
                     }
-                } header: {
-                    Text("Why it matters")
-                } footer: {
-                    Text("Shown with your week and in reminders. \(why.count)/\(Self.whyLimit)")
-                }
 
-                Section("Colour") {
-                    HStack {
-                        ForEach(ValuePalette.colors.indices, id: \.self) { index in
-                            Button { colorIndex = index } label: {
-                                Circle().fill(ValuePalette.color(index))
-                                    .frame(width: 30, height: 30)
-                                    .overlay {
-                                        if index == colorIndex {
-                                            Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.white)
+                    Section {
+                        TextField("e.g. So I have energy for my kids", text: $why, axis: .vertical)
+                            .lineLimit(2...4)
+                            .accessibilityIdentifier("valueWhy")
+                            .onChange(of: why) { _, new in
+                                if new.count > Self.whyLimit { why = String(new.prefix(Self.whyLimit)) }
+                            }
+                        if !why.isEmpty {
+                            Button("Clear", role: .destructive) { why = "" }
+                                .accessibilityIdentifier("clearWhy")
+                        }
+                    } header: {
+                        Text("Why it matters")
+                    } footer: {
+                        Text("Shown with your week and in reminders. \(why.count)/\(Self.whyLimit)")
+                    }
+
+                    Section("Colour") {
+                        HStack {
+                            ForEach(ValuePalette.colors.indices, id: \.self) { index in
+                                Button { colorIndex = index } label: {
+                                    Circle().fill(ValuePalette.color(index))
+                                        .frame(width: 30, height: 30)
+                                        .overlay {
+                                            if index == colorIndex {
+                                                Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.white)
+                                            }
                                         }
-                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .frame(maxWidth: .infinity)
+                                .accessibilityLabel("Colour \(index + 1)")
+                                .accessibilityAddTraits(index == colorIndex ? .isSelected : [])
                             }
-                            .buttonStyle(.plain)
-                            .frame(maxWidth: .infinity)
-                            .accessibilityLabel("Colour \(index + 1)")
-                            .accessibilityAddTraits(index == colorIndex ? .isSelected : [])
                         }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
-                }
 
-                Section("Icon") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 12) {
-                        ForEach(Self.symbols, id: \.self) { name in
-                            Button { symbol = name } label: {
-                                Image(systemName: name)
-                                    .font(.title3)
-                                    .frame(width: 40, height: 40)
-                                    .foregroundStyle(name == symbol ? .white : .primary)
-                                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .fill(name == symbol ? ValuePalette.color(colorIndex) : Color.secondary.opacity(0.12)))
+                    Section("Icon") {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 12) {
+                            ForEach(Self.symbols, id: \.self) { name in
+                                Button { symbol = name } label: {
+                                    Image(systemName: name)
+                                        .font(.title3)
+                                        .frame(width: 40, height: 40)
+                                        .foregroundStyle(name == symbol ? .white : .primary)
+                                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(name == symbol ? ValuePalette.color(colorIndex) : Color.secondary.opacity(0.12)))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(name)
+                                .accessibilityAddTraits(name == symbol ? .isSelected : [])
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(name)
-                            .accessibilityAddTraits(name == symbol ? .isSelected : [])
                         }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
                 }
+                .themedRows()
             }
+            .themedList()
             .navigationTitle("Edit value")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

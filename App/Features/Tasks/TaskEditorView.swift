@@ -25,25 +25,29 @@ struct TaskEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("What needs doing?", text: $title)
-                    .accessibilityIdentifier("taskTitle")
-                DatePicker("Due", selection: $due)
-                Section {
-                    Toggle("Add to Calendar", isOn: $addToCalendar)
-                        .accessibilityIdentifier("addToCalendar")
-                    if addToCalendar { calendarChoice }
-                } footer: {
-                    if addToCalendar {
-                        Text("Any calendar on this iPhone works, including Google and Outlook ones added in "
-                             + "Settings › Apps › Calendar › Calendar Accounts. Edits you make there come back here.")
-                    }
-                }
-                if task != nil {
+                Group {
+                    TextField("What needs doing?", text: $title)
+                        .accessibilityIdentifier("taskTitle")
+                    DatePicker("Due", selection: $due)
                     Section {
-                        Button("Delete task", role: .destructive) { confirmingDelete = true }
+                        Toggle("Add to Calendar", isOn: $addToCalendar)
+                            .accessibilityIdentifier("addToCalendar")
+                        if addToCalendar { calendarChoice }
+                    } footer: {
+                        if addToCalendar {
+                            Text("Any calendar on this iPhone works, including Google and Outlook ones added in "
+                                 + "Settings › Apps › Calendar › Calendar Accounts. Edits you make there come back here.")
+                        }
+                    }
+                    if task != nil {
+                        Section {
+                            Button("Delete task", role: .destructive) { confirmingDelete = true }
+                        }
                     }
                 }
+                .themedRows()
             }
+            .themedList()
             .onAppear(perform: load)
             .navigationTitle(task == nil ? "New task" : "Edit task")
             .toolbar {

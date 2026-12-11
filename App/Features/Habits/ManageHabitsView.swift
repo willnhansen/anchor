@@ -15,33 +15,37 @@ struct ManageHabitsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    ForEach(active) { habit in
-                        row(habit)
+                Group {
+                    Section {
+                        ForEach(active) { habit in
+                            row(habit)
+                        }
+                        .onMove(perform: move)
+                    } header: {
+                        Text("On your week")
+                    } footer: {
+                        Text("Drag to reorder.")
                     }
-                    .onMove(perform: move)
-                } header: {
-                    Text("On your week")
-                } footer: {
-                    Text("Drag to reorder.")
-                }
 
-                Section {
-                    if archived.isEmpty {
-                        Text("Nothing archived. Archive a habit from its editor to pause it without losing its history.")
-                            .font(.subheadline).foregroundStyle(.secondary)
+                    Section {
+                        if archived.isEmpty {
+                            Text("Nothing archived. Archive a habit from its editor to pause it without losing its history.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        ForEach(archived) { habit in
+                            row(habit)
+                                .contextMenu {
+                                    Button("Restore", systemImage: "arrow.uturn.backward") { restore(habit) }
+                                    Button("Delete", systemImage: "trash", role: .destructive) { deleting = habit }
+                                }
+                        }
+                    } header: {
+                        Text("Archived")
                     }
-                    ForEach(archived) { habit in
-                        row(habit)
-                            .contextMenu {
-                                Button("Restore", systemImage: "arrow.uturn.backward") { restore(habit) }
-                                Button("Delete", systemImage: "trash", role: .destructive) { deleting = habit }
-                            }
-                    }
-                } header: {
-                    Text("Archived")
                 }
+                .themedRows()
             }
+            .themedList()
             .environment(\.editMode, .constant(.active))
             .navigationTitle("Manage habits")
             .navigationBarTitleDisplayMode(.inline)

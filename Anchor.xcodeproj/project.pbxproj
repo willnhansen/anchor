@@ -23,6 +23,7 @@
 		64D61DB1B73A2378C6801D1B /* SyncService+Pull.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1007D5BCC74B1319E34505 /* SyncService+Pull.swift */; };
 		6C5F5EEC9B067C4D907E9688 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 65841B3918F38D4905F7E008 /* Supabase */; };
 		7F910429E3881E245E5C2765 /* ManageHabitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94EFB1511B000BAFE7762BBC /* ManageHabitsView.swift */; };
+		862251921959D036978448DD /* AnchorShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D77F9B292CCC561EE9E4944 /* AnchorShape.swift */; };
 		92E4FE10803BE510ABDF0E33 /* AccountCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429FA93F72BFFC2D6215553A /* AccountCard.swift */; };
 		A3AC9BFC5E4DA4C38E5C812A /* HabitDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58B36D1E8A24A7EC88988146 /* HabitDetailView.swift */; };
 		A71E9415FE37EE8D1AC3B67F /* ReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82B561E285F8226101B9B63E /* ReminderTests.swift */; };
@@ -65,6 +66,7 @@
 		25DC458C974E7F069075CCDF /* WeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekView.swift; sourceTree = "<group>"; };
 		2B01912AC3A5CAAD73ECB175 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		3140B974EA02DF8D87711EB2 /* AccountStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStore.swift; sourceTree = "<group>"; };
+		3D77F9B292CCC561EE9E4944 /* AnchorShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnchorShape.swift; sourceTree = "<group>"; };
 		429FA93F72BFFC2D6215553A /* AccountCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountCard.swift; sourceTree = "<group>"; };
 		4546DF1B0EA086A2DAB560A0 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarService.swift; sourceTree = "<group>"; };
 		457516C378C129C97D0A99D4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -190,6 +192,7 @@
 		6F6ECF3489BF5DE3599B096F /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				3D77F9B292CCC561EE9E4944 /* AnchorShape.swift */,
 				9C3A9A319F61B281BF59AC3F /* Theme.swift */,
 			);
 			path = Shared;
@@ -398,6 +401,7 @@
 				92E4FE10803BE510ABDF0E33 /* AccountCard.swift in Sources */,
 				F78EE961E5E574EEF5FE8434 /* AccountStore.swift in Sources */,
 				E38F037846A9175D33915ABC /* AnchorApp.swift in Sources */,
+				862251921959D036978448DD /* AnchorShape.swift in Sources */,
 				CE8719FD777E92B92C62FCA7 /* Backend.swift in Sources */,
 				E1C157F4B01C8024050105A8 /* CalendarService.swift in Sources */,
 				EB6CD861D62DC83F4EBCDD4B /* ClientProgressView.swift in Sources */,
