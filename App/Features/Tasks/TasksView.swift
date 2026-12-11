@@ -1,11 +1,15 @@
 import SwiftUI
 import SwiftData
+import EventKit
+import Combine
 
 /// One-off tasks with due dates. These, and only these, can go to the user's calendar.
 struct TasksView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \TaskItem.dueDate) private var tasks: [TaskItem]
+    @Environment(\.scenePhase) private var scenePhase
     @State private var addingTask = false
+    @State private var editing: TaskItem?
 
     private var open: [TaskItem] { tasks.filter { !$0.isDone } }
     private var done: [TaskItem] { tasks.filter(\.isDone) }
@@ -22,20 +26,15 @@ struct TasksView: View {
                 }
                 if !open.isEmpty {
                     Section("Upcoming") {
-                        ForEach(open) { TaskRow(task: $0) }
+                        ForEach(open) { task in TaskRow(task: task) { editing = task } }
                             .onDelete { delete(open, at: $0) }
                     }
                 }
                 if !done.isEmpty {
                     Section("Done") {
-                        ForEach(done) { TaskRow(task: $0) }
+                        ForEach(done) { task in TaskRow(task: task) { editing = task } }
                             .onDelete { delete(done, at: $0) }
                     }
-                }
-                Section {
-                } footer: {
-                    Label("Only tasks go to your calendar. Habits never do, so your calendar keeps showing real commitments.",
-                          systemImage: "info.circle")
                 }
             }
             .navigationTitle("Tasks")
@@ -44,23 +43,37 @@ struct TasksView: View {
                     Button { addingTask = true } label: { Label("Add task", systemImage: "plus") }
                 }
             }
-            .sheet(isPresented: $addingTask) { TaskEditorView() }
+            .sheet(isPresented: $addingTask) { TaskEditorView(task: nil) }
+            .sheet(item: $editing) { TaskEditorView(task: $0) }
+            // Edits made in the Calendar app come back here.
+            .onAppear(perform: pullCalendarChanges)
+            .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in pullCalendarChanges() }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { pullCalendarChanges() } }
         }
     }
 
+    private func pullCalendarChanges() {
+        if CalendarService.shared.pullChanges(into: tasks) { try? context.save() }
+    }
+
     private func delete(_ list: [TaskItem], at offsets: IndexSet) {
-        for index in offsets { context.delete(list[index]) }
+        for index in offsets {
+            CalendarService.shared.removeEvent(for: list[index])
+            context.delete(list[index])
+        }
         try? context.save()
     }
 }
 
 private struct TaskRow: View {
     @Bindable var task: TaskItem
+    var edit: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
             Button {
                 task.isDone.toggle()
+                CalendarService.shared.update(task, doneChanged: true)
             } label: {
                 Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
@@ -69,19 +82,28 @@ private struct TaskRow: View {
             .buttonStyle(.plain)
             .sensoryFeedback(.impact(weight: .light), trigger: task.isDone)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(task.title)
-                    .strikethrough(task.isDone)
-                    .foregroundStyle(task.isDone ? .secondary : .primary)
-                HStack(spacing: 4) {
-                    Text(task.dueDate, format: .relative(presentation: .named))
-                    Text("·")
-                    Text(task.dueDate, format: .dateTime.weekday().month().day().hour().minute())
+            // Tap the text to edit; the circle stays a one-tap check-off.
+            Button(action: edit) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(task.title)
+                            .strikethrough(task.isDone)
+                            .foregroundStyle(task.isDone ? .secondary : .primary)
+                        HStack(spacing: 4) {
+                            Text(task.dueDate, format: .relative(presentation: .named))
+                            Text("·")
+                            Text(task.dueDate, format: .dateTime.weekday().month().day().hour().minute())
+                        }
+                        .font(.caption)
+                        .foregroundStyle(isOverdue ? .red : .secondary)
+                    }
+                    Spacer()
                 }
-                .font(.caption)
-                .foregroundStyle(isOverdue ? .red : .secondary)
+                .contentShape(Rectangle())
             }
-            Spacer()
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("editTask-\(task.title)")
+
             if task.calendarEventID != nil {
                 Image(systemName: "calendar")
                     .foregroundStyle(.secondary)
@@ -91,60 +113,6 @@ private struct TaskRow: View {
     }
 
     private var isOverdue: Bool { !task.isDone && task.dueDate < .now }
-}
-
-private struct TaskEditorView: View {
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var title = ""
-    @State private var due = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
-    @State private var addToCalendar = true
-    @State private var saving = false
-    @State private var errorMessage: String?
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                TextField("What needs doing?", text: $title)
-                DatePicker("Due", selection: $due)
-                Toggle("Add to Calendar", isOn: $addToCalendar)
-            }
-            .navigationTitle("New task")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { Task { await save() } }
-                        .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || saving)
-                }
-            }
-            .alert("Saved without calendar", isPresented: Binding(
-                get: { errorMessage != nil },
-                set: { if !$0 { errorMessage = nil } }
-            )) {
-                Button("OK") { errorMessage = nil; dismiss() }
-            } message: {
-                Text(errorMessage ?? "")
-            }
-        }
-    }
-
-    private func save() async {
-        saving = true
-        let task = TaskItem(title: title.trimmingCharacters(in: .whitespaces), dueDate: due)
-        context.insert(task)
-        if addToCalendar {
-            do {
-                task.calendarEventID = try await CalendarService.shared.addEvent(title: task.title, due: due)
-            } catch {
-                try? context.save()
-                errorMessage = error.localizedDescription
-                return
-            }
-        }
-        try? context.save()
-        dismiss()
-    }
 }
 
 #Preview {

@@ -11,7 +11,7 @@ See [docs/proposal.md](docs/proposal.md) and [docs/spec.md](docs/spec.md).
 | Weekly habit grid with one-tap check-off, streaks, past-week navigation | ✅ |
 | Progress by value ("Health 9/12") and overall ring | ✅ |
 | Habit editor: daily / weekdays / custom days, tagged to a value | ✅ |
-| Tasks with due dates, written to Calendar via EventKit (write-only access) | ✅ |
+| Tasks with due dates, kept in step with Calendar both ways: edit, tick or delete in either app | ✅ |
 | Coach: invite code, permissions, simulated accept, revoke, "what your coach sees" | ✅ local only |
 | Lapse demo: simulate quiet days, preview the coach's alert email | ✅ local only, nothing is sent |
 | Offline-first SwiftData store with `needsSync` flags, ready for sync | ✅ |
@@ -49,6 +49,7 @@ supabase start                  # local stack: Postgres, auth, API
 supabase functions serve        # Edge Functions, in another terminal
 supabase test db                # RLS + schema tests (pgTAP)
 ./scripts/test-functions.sh     # invite-coach / accept-invite integration tests
+./scripts/test-calendar.sh      # tasks ↔ simulator Calendar both ways (checks the calendar DB)
 ./scripts/test-e2e.sh           # UI: sign up, sync, invite, accept, restore from server
 ./scripts/test-e2e.sh --offline # UI: a check-off made during a server outage syncs afterwards
 ```

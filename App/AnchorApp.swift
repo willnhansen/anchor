@@ -13,7 +13,7 @@ struct AnchorApp: App {
         let inMemory = args.contains("-demo") || args.contains("-uitesting")
         if args.contains("-uitesting") {
             // Each UI test launch starts like a fresh install (the Keychain session aside).
-            for key in ["coachOnly", "userDisplayName", "syncAccountID"] {
+            for key in ["coachOnly", "userDisplayName", "syncAccountID", CalendarService.calendarKey] {
                 UserDefaults.standard.removeObject(forKey: key)
             }
         }

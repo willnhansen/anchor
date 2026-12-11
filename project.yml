@@ -42,7 +42,7 @@ targets:
         SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        NSCalendarsWriteOnlyAccessUsageDescription: "Anchor adds your tasks and deadlines to your calendar. It never reads your events, and habits are never added."
+        NSCalendarsFullAccessUsageDescription: "Anchor adds your tasks and deadlines to your calendar, and updates or removes those events when you finish or delete a task. It doesn't change your other events, and habits are never added."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.willhansen.Anchor
