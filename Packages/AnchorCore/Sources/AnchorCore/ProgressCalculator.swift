@@ -59,8 +59,11 @@ public enum ProgressCalculator {
 
     /// Completed / expected for one habit over `days`.
     /// - Fixed weekdays: scheduled days done / scheduled days. Check-ins on other days don't count.
-    /// - N times a week: for each week touched by `days`, min(done, N) / N. A week that ended before
-    ///   the habit started doesn't count.
+    /// - N times a week: for each week touched by `days`, min(done, goal) / goal, where the goal is N
+    ///   pro-rated to the share of that week in `days` (rounded up), so a week in progress isn't judged
+    ///   on days still to come. A full week's goal is N. A week that ended before the habit started doesn't count.
+    ///
+    /// For "so far this week", pass only the days up to today.
     public static func completion(for habit: HabitSnapshot, in days: [DayKey], calendar: Calendar) -> Completion {
         guard let target = habit.weeklyTarget else {
             let scheduled = scheduledDays(for: habit, in: days, calendar: calendar)
@@ -71,8 +74,9 @@ public enum ProgressCalculator {
         return weeks.reduce(Completion()) { total, week in
             let weekEnd = week.key.adding(days: 6, calendar: calendar)
             guard weekEnd >= habit.startDay else { return total }
-            let done = doneInWeek(habit, weekStart: week.key, calendar: calendar)
-            return total + Completion(completed: min(done, target), scheduled: target)
+            let done = week.value.filter { $0 >= habit.startDay && habit.completedDays.contains($0) }.count
+            let goal = Int((Double(target) * Double(min(week.value.count, 7)) / 7).rounded(.up))
+            return total + Completion(completed: min(done, goal), scheduled: goal)
         }
     }
 

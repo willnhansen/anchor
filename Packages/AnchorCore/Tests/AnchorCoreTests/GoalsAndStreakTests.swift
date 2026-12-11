@@ -28,11 +28,25 @@ struct GoalsAndStreakTests {
         #expect(ProgressCalculator.completion(for: gym, in: week, calendar: cal) == Completion(completed: 3, scheduled: 3))
     }
 
-    @Test("3× a week, partway through: progress is done / target, not done / days so far")
+    @Test("3× a week, partway through: the goal is pro-rated to the days so far, rounded up")
     func flexiblePartialWeek() {
         let gym = habit(target: 3, done: ["2026-11-02"])
+        // Sun–Wed is 4 of 7 days: 3 × 4/7 = 1.7, so the goal so far is 2.
         let soFar = week.filter { $0 <= day("2026-11-04") }
-        #expect(ProgressCalculator.completion(for: gym, in: soFar, calendar: cal) == Completion(completed: 1, scheduled: 3))
+        #expect(ProgressCalculator.completion(for: gym, in: soFar, calendar: cal) == Completion(completed: 1, scheduled: 2))
+        // Ahead of pace still caps at 100%.
+        let keen = habit(target: 3, done: ["2026-11-01", "2026-11-02", "2026-11-03"])
+        #expect(ProgressCalculator.completion(for: keen, in: soFar, calendar: cal) == Completion(completed: 2, scheduled: 2))
+        // On day one the goal is already 1, never 0.
+        let first = week.filter { $0 <= day("2026-11-01") }
+        #expect(ProgressCalculator.completion(for: gym, in: first, calendar: cal) == Completion(completed: 0, scheduled: 1))
+    }
+
+    @Test("so far this week: fixed-day habits count only days up to today")
+    func fixedSoFar() {
+        let run = habit(done: ["2026-11-01", "2026-11-03"])
+        let soFar = week.filter { $0 <= day("2026-11-04") }
+        #expect(ProgressCalculator.completion(for: run, in: soFar, calendar: cal) == Completion(completed: 2, scheduled: 4))
     }
 
     @Test("flexible over two weeks counts each week separately")

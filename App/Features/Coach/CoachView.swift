@@ -303,7 +303,8 @@ private struct CoachPreview: View {
 
     var body: some View {
         let today = DayKey.today(calendar: calendar)
-        let week = WeekCalendar.week(containing: today, calendar: calendar)
+        // So far this week, as the coach's dashboard counts it.
+        let week = WeekCalendar.week(containing: today, calendar: calendar).filter { $0 <= today }
         let snapshots = habits.map(\.snapshot)
         let byValue = ProgressCalculator.completionByValue(snapshots, in: week, calendar: calendar)
         let status = lapseStatus(today: today)
