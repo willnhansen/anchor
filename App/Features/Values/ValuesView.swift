@@ -26,9 +26,6 @@ struct ValuesView: View {
                             valueRow(value, week: week)
                         }
                         .onDelete(perform: delete)
-                    } footer: {
-                        Text("Aim for 3–5. Tap a value to change its icon, colour, or why it matters. "
-                             + "To delete a value, first move its habits to another value or delete them.")
                     }
 
                     if values.count < maxValues {
