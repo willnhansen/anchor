@@ -13,7 +13,10 @@ final class PersonalValue {
     var colorIndex: Int
     var sortOrder: Int
     var createdAt: Date
+    /// Unused since sync landed; kept so existing stores open without a migration.
     var needsSync: Bool
+    /// `SyncFingerprint` of this record as of the last successful sync; nil if never synced.
+    var syncedFingerprint: String?
 
     @Relationship(deleteRule: .nullify, inverse: \Habit.value)
     var habits: [Habit] = []
@@ -46,7 +49,10 @@ final class Habit {
     var sortOrder: Int
     var isArchived: Bool
     var createdAt: Date
+    /// Unused since sync landed; kept so existing stores open without a migration.
     var needsSync: Bool
+    /// `SyncFingerprint` of this record as of the last successful sync; nil if never synced.
+    var syncedFingerprint: String?
 
     @Relationship(deleteRule: .cascade, inverse: \CheckIn.habit)
     var checkIns: [CheckIn] = []
@@ -163,6 +169,10 @@ final class CoachLink {
     var createdAt: Date
     var activatedAt: Date?
     var revokedAt: Date?
+    /// The server's `coach_links.id`. Nil for a link made in the offline demo.
+    var remoteID: UUID?
+    /// `SyncFingerprint` of the client-editable fields as of the last sync.
+    var syncedFingerprint: String?
 
     init(coachName: String, coachEmail: String, canViewProgress: Bool, receivesLapseAlerts: Bool, lapseThresholdDays: Int) {
         self.id = UUID()
@@ -189,8 +199,32 @@ final class CoachLink {
     }
 }
 
+/// A value or habit deleted on this device, waiting to be deleted on the server.
+@Model
+final class SyncTombstone {
+    /// "personal_values" or "habits".
+    var table: String
+    var rowID: UUID
+    var deletedAt: Date
+
+    init(table: String, rowID: UUID) {
+        self.table = table
+        self.rowID = rowID
+        self.deletedAt = .now
+    }
+
+    /// Call right before `context.delete(_:)` on a synced model.
+    static func record(_ value: PersonalValue, in context: ModelContext) {
+        if value.syncedFingerprint != nil { context.insert(SyncTombstone(table: "personal_values", rowID: value.id)) }
+    }
+
+    static func record(_ habit: Habit, in context: ModelContext) {
+        if habit.syncedFingerprint != nil { context.insert(SyncTombstone(table: "habits", rowID: habit.id)) }
+    }
+}
+
 enum AnchorSchema {
     static var models: [any PersistentModel.Type] {
-        [PersonalValue.self, Habit.self, CheckIn.self, TaskItem.self, CoachLink.self]
+        [PersonalValue.self, Habit.self, CheckIn.self, TaskItem.self, CoachLink.self, SyncTombstone.self]
     }
 }

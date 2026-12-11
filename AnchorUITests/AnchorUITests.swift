@@ -14,11 +14,14 @@ final class AnchorUITests: XCTestCase {
         app.buttons["loadSampleData"].tap()
         XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
 
-        // Today's open cell for the first habit is tappable.
-        let todayCells = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Move for 30 min' AND value == 'Not done'"))
-        if todayCells.count > 0 {
-            todayCells.element(boundBy: todayCells.count - 1).tap()
-        }
+        // Today's cell for the first habit toggles. (Future days are disabled, so target today.)
+        let formatter = DateFormatter()
+        formatter.setLocalizedDateFormatFromTemplate("EEEE")
+        let today = app.buttons["Move for 30 min, \(formatter.string(from: .now))"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        let before = today.value as? String
+        today.tap()
+        XCTAssertNotEqual(today.value as? String, before, "tapping today's cell should toggle it")
 
         app.tabBars.buttons["Coach"].tap()
         app.buttons["inviteCoach"].tap()

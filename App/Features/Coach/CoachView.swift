@@ -4,11 +4,13 @@ import AnchorCore
 
 /// Invite, manage, and revoke a coach, and preview exactly what they can see.
 ///
-/// Demo note: the link lives only in SwiftData for now. When the backend lands, "Invite" calls
-/// `/functions/v1/invite-coach`, acceptance happens on the coach's side via `accept-invite`, and
-/// revoke deletes the `coach_links` row.
+/// With a backend, "Invite" calls `invite-coach`, the coach accepts with `accept-invite` on their
+/// device, and permission changes and revokes sync to `coach_links`. Without one (the offline
+/// demo), the link lives only in SwiftData and acceptance is simulated.
 struct CoachView: View {
     @Environment(\.modelContext) private var context
+    @Environment(AccountStore.self) private var account
+    @Environment(SyncService.self) private var sync
     @Query(sort: \CoachLink.createdAt, order: .reverse) private var links: [CoachLink]
     @State private var inviting = false
 
@@ -18,7 +20,7 @@ struct CoachView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    demoBanner
+                    if Backend.isConfigured { AccountCard() } else { demoBanner }
                     if let link = current {
                         switch link.status {
                         case .pending: PendingInviteCard(link: link)
@@ -31,7 +33,11 @@ struct CoachView: View {
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 24)
+                if account.isSignedIn {
+                    CoachingSection().padding(.horizontal).padding(.bottom, 24)
+                }
             }
+            .refreshable { await sync.syncNow() }
             .navigationTitle("Coach")
             .sheet(isPresented: $inviting) { InviteCoachSheet() }
         }
@@ -65,7 +71,11 @@ struct CoachView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            .disabled(Backend.isConfigured && !account.isSignedIn)
             .accessibilityIdentifier("inviteCoach")
+            if Backend.isConfigured && !account.isSignedIn {
+                Text("Sign in above to invite a coach.").font(.caption).foregroundStyle(.secondary)
+            }
         }
         .card()
     }
@@ -76,6 +86,9 @@ struct CoachView: View {
 private struct InviteCoachSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(SyncService.self) private var sync
+    @State private var sending = false
+    @State private var error: String?
 
     @State private var name = ""
     @State private var email = ""
@@ -116,25 +129,48 @@ private struct InviteCoachSheet: View {
                 } footer: {
                     Text("Your coach never sees your tasks or calendar. You can change these or revoke access later.")
                 }
+                if let error {
+                    Section { Text(error).foregroundStyle(.red).accessibilityIdentifier("inviteError") }
+                }
             }
             .navigationTitle("Invite a coach")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create invite") {
-                        context.insert(CoachLink(
-                            coachName: name.trimmingCharacters(in: .whitespaces),
-                            coachEmail: email.trimmingCharacters(in: .whitespaces),
-                            canViewProgress: canViewProgress,
-                            receivesLapseAlerts: lapseAlerts,
-                            lapseThresholdDays: threshold
-                        ))
-                        try? context.save()
-                        dismiss()
+                    if sending {
+                        ProgressView()
+                    } else {
+                        Button("Create invite", action: create).disabled(!valid)
                     }
-                    .disabled(!valid)
                 }
             }
+        }
+    }
+}
+
+extension InviteCoachSheet {
+    private func create() {
+        let coachName = name.trimmingCharacters(in: .whitespaces)
+        let coachEmail = email.trimmingCharacters(in: .whitespaces)
+        guard Backend.isConfigured else {
+            // Offline demo: the invite exists only on this device.
+            context.insert(CoachLink(coachName: coachName, coachEmail: coachEmail, canViewProgress: canViewProgress,
+                                     receivesLapseAlerts: lapseAlerts, lapseThresholdDays: threshold))
+            try? context.save()
+            dismiss()
+            return
+        }
+        sending = true
+        error = nil
+        Task {
+            do {
+                try await sync.invite(coachName: coachName, coachEmail: coachEmail, canViewProgress: canViewProgress,
+                                      receivesLapseAlerts: lapseAlerts, lapseThresholdDays: threshold)
+                dismiss()
+            } catch {
+                self.error = error.localizedDescription
+            }
+            sending = false
         }
     }
 }
@@ -156,6 +192,7 @@ private struct PendingInviteCard: View {
                 .padding(.vertical, 10)
                 .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
                 .textSelection(.enabled)
+                .accessibilityIdentifier("inviteCodeLabel")
             ShareLink(item: "I'm using Anchor to build habits and I'd like you to keep me accountable. "
                       + "Accept with code \(link.inviteCode).") {
                 Label("Share invite", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
@@ -163,15 +200,20 @@ private struct PendingInviteCard: View {
             .buttonStyle(.borderedProminent)
 
             Divider()
-            Button {
-                link.status = .active
-                link.activatedAt = .now
-                try? context.save()
-            } label: {
-                Label("Simulate coach accepting", systemImage: "play.circle").frame(maxWidth: .infinity)
+            if link.remoteID == nil {
+                Button {
+                    link.status = .active
+                    link.activatedAt = .now
+                    try? context.save()
+                } label: {
+                    Label("Simulate coach accepting", systemImage: "play.circle").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("simulateAccept")
+            } else {
+                Text("Pull down to check whether they've accepted. Codes expire after 7 days.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            .buttonStyle(.bordered)
-            .accessibilityIdentifier("simulateAccept")
             Button("Cancel invite", role: .destructive) {
                 link.status = .revoked
                 link.revokedAt = .now
@@ -419,5 +461,8 @@ private struct EmailPreview: View {
 }
 
 #Preview {
-    CoachView().modelContainer(PreviewStore.container)
+    CoachView()
+        .modelContainer(PreviewStore.container)
+        .environment(AccountStore())
+        .environment(SyncService(container: PreviewStore.container))
 }

@@ -11,6 +11,7 @@ App/                      iOS app target (Anchor)
   Services/               EventKit (CalendarService), sample data
   Features/<Feature>/     one folder per feature: Onboarding, Habits, Tasks, Values, Coach
   Shared/                 small reusable views
+  Services/Backend/       Supabase client, AccountStore, SyncService (push, pull, coach links)
 Packages/AnchorCore/      pure Swift package — NO SwiftUI/SwiftData imports
   Sources/AnchorCore/     DayKey, WeekCalendar, Recurrence, ProgressCalculator, LapseCheck
   Tests/AnchorCoreTests/  Swift Testing suites
@@ -23,6 +24,7 @@ project.yml               XcodeGen spec — source of truth for Anchor.xcodeproj
 - MVVM-lite: views own `@Query`/`@Environment(\.modelContext)`; anything with logic worth testing goes into `AnchorCore` as a pure function taking a `Calendar` parameter (never `Calendar.current` inside the package).
 - Days are stored as `DayKey` strings (`yyyy-MM-dd`, user's local calendar), never as `Date` midnights. Date arithmetic goes through `DayKey.adding(days:calendar:)`, which is DST-safe.
 - Check-ins are toggled, not deleted (`completed` flag + `updatedAt` + `needsSync`) so offline edits can sync later.
+- Sync: SwiftData is the source of truth; `SyncService` pushes then pulls, using `SyncMerge` (AnchorCore) for the rules. Values and habits use a three-way merge on `syncedFingerprint`; check-ins use last-write-wins. Call `SyncTombstone.record` before deleting a synced value or habit. Pull queries must filter to the user's own rows (RLS also returns a coach's clients' rows).
 - Keep feature folders small; one primary view per file.
 
 ## Commands
@@ -39,8 +41,10 @@ xcodebuild -project Anchor.xcodeproj -scheme Anchor -destination 'platform=iOS S
 
 swiftlint
 
-# Backend: local Postgres + RLS tests (Docker)
-supabase db start && supabase test db
+# Backend (Docker): stack, RLS tests, function tests, UI end-to-end
+supabase start && supabase functions serve
+supabase test db && ./scripts/test-functions.sh
+./scripts/use-local-backend.sh && ./scripts/test-e2e.sh   # add --offline for the outage test
 ```
 
 ## Do not

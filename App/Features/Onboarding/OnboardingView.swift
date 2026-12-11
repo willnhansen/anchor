@@ -5,6 +5,7 @@ import SwiftData
 /// flips `RootView` over to the main tabs.
 struct OnboardingView: View {
     @Environment(\.modelContext) private var context
+    @AppStorage("coachOnly") private var coachOnly = false
 
     private enum Step { case welcome, values }
     @State private var step: Step = .welcome
@@ -50,6 +51,12 @@ struct OnboardingView: View {
                     SampleData.load(into: context)
                 }
                 .accessibilityIdentifier("loadSampleData")
+
+                if Backend.isConfigured {
+                    Button("I'm here to coach someone") { coachOnly = true }
+                        .font(.subheadline)
+                        .accessibilityIdentifier("coachOnly")
+                }
             }
         }
         .padding(24)

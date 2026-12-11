@@ -12,9 +12,15 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
+configFiles:
+  Debug: Config/App.xcconfig
+  Release: Config/App.xcconfig
 packages:
   AnchorCore:
     path: Packages/AnchorCore
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: 2.55.0
 targets:
   Anchor:
     type: application
@@ -23,12 +29,19 @@ targets:
       - path: App
     dependencies:
       - package: AnchorCore
+      - package: Supabase
+        product: Supabase
     info:
       path: App/Resources/Info.plist
       properties:
         CFBundleDisplayName: Anchor
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Empty unless Config/Secrets.xcconfig sets them; empty means offline-only.
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         NSCalendarsWriteOnlyAccessUsageDescription: "Anchor adds your tasks and deadlines to your calendar. It never reads your events, and habits are never added."
     settings:
       base:

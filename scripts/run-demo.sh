@@ -60,7 +60,7 @@ xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 2>/dev/null || true
 xcrun simctl terminate "$UDID" dev.willhansen.Anchor 2>/dev/null || true
 xcrun simctl install "$UDID" "$APP"
-xcrun simctl launch "$UDID" dev.willhansen.Anchor "${ARGS[@]}"
+xcrun simctl launch "$UDID" dev.willhansen.Anchor ${ARGS[@]+"${ARGS[@]}"}
 
 if [[ -n "$SHOT" ]]; then
   sleep 3

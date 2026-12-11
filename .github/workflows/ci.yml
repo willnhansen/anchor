@@ -39,9 +39,23 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.5.0
-      - name: Start Postgres and apply migrations
-        run: supabase db start
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Start local stack (DB, auth, API) and apply migrations
+        run: supabase start -x realtime,storage-api,imgproxy,mailpit,studio,logflare,vector,supavisor,postgres-meta
       - name: RLS and schema tests (pgTAP)
         run: supabase test db
       - name: Schema lint
         run: supabase db lint --fail-on warning
+      - name: Edge Function tests
+        run: |
+          supabase functions serve > functions.log 2>&1 &
+          for i in $(seq 1 60); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/invite-coach)" = 401 ] && break
+            sleep 2
+          done
+          ./scripts/test-functions.sh
+      - name: Function logs
+        if: failure()
+        run: cat functions.log || true

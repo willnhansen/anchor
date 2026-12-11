@@ -68,7 +68,10 @@ select is(
   0, 'every table in public has RLS enabled');
 
 select is(
-  (select array_agg(display_name order by display_name) from public.profiles),
+  (select array_agg(display_name order by display_name) from public.profiles
+    where id in ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002',
+                 'c0000000-0000-0000-0000-000000000003', 'd0000000-0000-0000-0000-000000000004',
+                 'e0000000-0000-0000-0000-000000000005')),
   array['Alice', 'Bob', 'Carol', null, null]::text[], 'sign-up trigger creates a profile per user, name from metadata');
 
 select ok(

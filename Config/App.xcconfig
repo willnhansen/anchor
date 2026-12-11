@@ -1,0 +1,9 @@
+// Build settings shared by Debug and Release.
+//
+// Backend: leave these empty and the app runs fully offline (the alpha demo).
+// To point it at a backend, create Config/Secrets.xcconfig (untracked); for the
+// local Supabase stack, ./scripts/use-local-backend.sh writes it for you.
+// Note: "//" starts a comment in xcconfig files, so URLs are written http:/$()/host.
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+#include? "Secrets.xcconfig"
