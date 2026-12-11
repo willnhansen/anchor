@@ -25,8 +25,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>Anchor adds your tasks and deadlines to your calendar. It never reads your events, and habits are never added.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Anchor adds your tasks and deadlines to your calendar, and updates or removes those events when you finish or delete a task. It doesn't change your other events, and habits are never added.</string>
 	<key>SUPABASE_ANON_KEY</key>
 	<string>$(SUPABASE_ANON_KEY)</string>
 	<key>SUPABASE_URL</key>

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import EventKit
 
 /// One-off tasks with due dates. These, and only these, can go to the user's calendar.
 struct TasksView: View {
@@ -34,7 +35,8 @@ struct TasksView: View {
                 }
                 Section {
                 } footer: {
-                    Label("Only tasks go to your calendar. Habits never do, so your calendar keeps showing real commitments.",
+                    Label("Only tasks go to your calendar, and they stay in step: done tasks are ticked there, deleted ones removed. "
+                          + "Habits never go to the calendar, so it keeps showing real commitments.",
                           systemImage: "info.circle")
                 }
             }
@@ -49,7 +51,10 @@ struct TasksView: View {
     }
 
     private func delete(_ list: [TaskItem], at offsets: IndexSet) {
-        for index in offsets { context.delete(list[index]) }
+        for index in offsets {
+            CalendarService.shared.removeEvent(for: list[index])
+            context.delete(list[index])
+        }
         try? context.save()
     }
 }
@@ -61,6 +66,7 @@ private struct TaskRow: View {
         HStack(spacing: 12) {
             Button {
                 task.isDone.toggle()
+                CalendarService.shared.update(task)
             } label: {
                 Image(systemName: task.isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
@@ -102,14 +108,25 @@ private struct TaskEditorView: View {
     @State private var addToCalendar = true
     @State private var saving = false
     @State private var errorMessage: String?
+    @AppStorage(CalendarService.calendarKey) private var calendarID = ""
+    @State private var calendars: [(account: String, calendars: [EKCalendar])] = []
 
     var body: some View {
         NavigationStack {
             Form {
                 TextField("What needs doing?", text: $title)
                 DatePicker("Due", selection: $due)
-                Toggle("Add to Calendar", isOn: $addToCalendar)
+                Section {
+                    Toggle("Add to Calendar", isOn: $addToCalendar)
+                    if addToCalendar { calendarChoice }
+                } footer: {
+                    if addToCalendar {
+                        Text("Any calendar on this iPhone works, including Google and Outlook ones added in "
+                             + "Settings › Apps › Calendar › Calendar Accounts.")
+                    }
+                }
             }
+            .onAppear(perform: loadCalendars)
             .navigationTitle("New task")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -129,13 +146,49 @@ private struct TaskEditorView: View {
         }
     }
 
+    @ViewBuilder
+    private var calendarChoice: some View {
+        if calendars.isEmpty {
+            Button("Choose calendar…") {
+                Task {
+                    if await CalendarService.shared.requestAccess() { loadCalendars() }
+                }
+            }
+            .accessibilityIdentifier("chooseCalendar")
+        } else {
+            Picker("Calendar", selection: $calendarID) {
+                Text("Phone's default calendar").tag("")
+                ForEach(calendars, id: \.account) { group in
+                    Section(group.account) {
+                        ForEach(group.calendars, id: \.calendarIdentifier) { calendar in
+                            Label {
+                                Text(calendar.title)
+                            } icon: {
+                                Image(systemName: "circle.fill").foregroundStyle(Color(cgColor: calendar.cgColor))
+                            }
+                            .tag(calendar.calendarIdentifier)
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("calendarPicker")
+        }
+    }
+
+    private func loadCalendars() {
+        calendars = CalendarService.shared.writableCalendars()
+        // A calendar that's gone (account removed) falls back to the default.
+        let ids = calendars.flatMap(\.calendars).map(\.calendarIdentifier)
+        if !calendarID.isEmpty, !calendars.isEmpty, !ids.contains(calendarID) { calendarID = "" }
+    }
+
     private func save() async {
         saving = true
         let task = TaskItem(title: title.trimmingCharacters(in: .whitespaces), dueDate: due)
         context.insert(task)
         if addToCalendar {
             do {
-                task.calendarEventID = try await CalendarService.shared.addEvent(title: task.title, due: due)
+                task.calendarEventID = try await CalendarService.shared.addEvent(for: task)
             } catch {
                 try? context.save()
                 errorMessage = error.localizedDescription
