@@ -18,6 +18,9 @@ final class PersonalValue {
     /// `SyncFingerprint` of this record as of the last successful sync; nil if never synced.
     var syncedFingerprint: String?
 
+    /// Why this value matters to you, in your words (≤ 140 characters). Shown with the value.
+    var why: String?
+
     @Relationship(deleteRule: .nullify, inverse: \Habit.value)
     var habits: [Habit] = []
 
@@ -53,6 +56,10 @@ final class Habit {
     var needsSync: Bool
     /// `SyncFingerprint` of this record as of the last successful sync; nil if never synced.
     var syncedFingerprint: String?
+    /// "N times a week, any days" (1–6); nil = the fixed `scheduledWeekdays`.
+    var weeklyTarget: Int?
+    /// Daily reminder time in minutes after midnight; nil = no reminder. Stays on this device.
+    var reminderMinutes: Int?
 
     @Relationship(deleteRule: .cascade, inverse: \CheckIn.habit)
     var checkIns: [CheckIn] = []
@@ -100,13 +107,25 @@ final class Habit {
         }
     }
 
+    /// "Every day", "Mon, Wed, Fri", "3 times a week".
+    func goalSummary(calendar: Calendar) -> String {
+        if let target = weeklyTarget { return target == 1 ? "Once a week" : "\(target) times a week" }
+        return recurrence.summary(calendar: calendar)
+    }
+
+    /// The reminder time as a date today, or nil if there's no reminder.
+    var reminderComponents: DateComponents? {
+        reminderMinutes.map { DateComponents(hour: $0 / 60, minute: $0 % 60) }
+    }
+
     var snapshot: HabitSnapshot {
         HabitSnapshot(
             id: id,
             valueID: value?.id,
             recurrence: recurrence,
             startDay: startDay,
-            completedDays: Set(checkIns.filter(\.completed).compactMap { DayKey(string: $0.dayKey) })
+            completedDays: Set(checkIns.filter(\.completed).compactMap { DayKey(string: $0.dayKey) }),
+            weeklyTarget: weeklyTarget
         )
     }
 }

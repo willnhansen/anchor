@@ -49,7 +49,7 @@ final class AnchorUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
 
         app.tabBars.buttons["Values"].tap()
-        let health = app.cells.containing(.staticText, identifier: "Health").firstMatch
+        let health = app.cells.containing(.any, identifier: "valueRow-Health").firstMatch
         XCTAssertTrue(health.waitForExistence(timeout: 5))
         health.swipeLeft()
         app.buttons["Delete"].tap()

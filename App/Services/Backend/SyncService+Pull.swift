@@ -9,7 +9,7 @@ import AnchorCore
 extension SyncService {
     func pullValues(_ client: SupabaseClient, owner: UUID) async throws -> Bool {
         let remote: [ValueRecord] = try await client.from("personal_values")
-            .select("id,label,symbol,color_index,sort_order,updated_at")
+            .select("id,label,symbol,color_index,sort_order,why,updated_at")
             .eq("user_id", value: owner.uuidString)  // RLS would also return clients' rows to a coach
             .execute().value
         let tombstoned = try tombstonedIDs()
@@ -43,12 +43,13 @@ extension SyncService {
         value.symbol = row.symbol
         value.colorIndex = row.colorIndex
         value.sortOrder = row.sortOrder
+        value.why = row.why
         value.syncedFingerprint = row.fingerprint
     }
 
     func pullHabits(_ client: SupabaseClient, owner: UUID) async throws -> Bool {
         let remote: [HabitRecord] = try await client.from("habits")
-            .select("id,value_id,name,scheduled_weekdays,start_day,sort_order,is_archived,updated_at")
+            .select("id,value_id,name,scheduled_weekdays,start_day,sort_order,is_archived,weekly_target,updated_at")
             .eq("user_id", value: owner.uuidString)
             .execute().value
         let tombstoned = try tombstonedIDs()
@@ -86,6 +87,7 @@ extension SyncService {
         habit.startDayKey = row.startDay
         habit.sortOrder = row.sortOrder
         habit.isArchived = row.isArchived
+        habit.weeklyTarget = row.weeklyTarget
         habit.syncedFingerprint = row.fingerprint
     }
 

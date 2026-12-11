@@ -27,11 +27,20 @@ struct HabitEditorView: View {
     @State private var value: PersonalValue?
     @State private var preset: Preset = .daily
     @State private var customDays: Set<Int> = Set(2...6)
+    @State private var weeklyTarget = 3
+    @State private var remind = false
+    @State private var reminderTime = Self.defaultReminderTime
     @State private var confirmingDelete = false
 
     private enum Preset: String, CaseIterable, Identifiable {
-        case daily = "Every day", weekdays = "Weekdays", custom = "Custom"
+        case daily = "Every day", weekdays = "Weekdays", custom = "Pick days", perWeek = "Per week"
         var id: String { rawValue }
+    }
+
+    /// 8:00, or under `-reminderSoon` (UI tests) about a minute from now so a reminder can be seen firing.
+    private static var defaultReminderTime: Date {
+        if ProcessInfo.processInfo.arguments.contains("-reminderSoon") { return .now.addingTimeInterval(70) }
+        return Calendar.current.date(from: DateComponents(hour: 8, minute: 0)) ?? .now
     }
 
     private var editingHabit: Habit? {
@@ -44,6 +53,8 @@ struct HabitEditorView: View {
         case .daily: .daily
         case .weekdays: .weekdaysOnly
         case .custom: Recurrence(weekdays: customDays)
+        // Flexible habits can land on any day; the weekly target is what counts.
+        case .perWeek: .daily
         }
     }
 
@@ -76,19 +87,59 @@ struct HabitEditorView: View {
                          : "Every habit serves one of your values. That's what shows up in your weekly summary.")
                 }
 
-                Section("How often") {
+                Section {
                     Picker("Repeat", selection: $preset) {
                         ForEach(Preset.allCases) { Text($0.rawValue).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    .accessibilityIdentifier("habitFrequency")
                     if preset == .custom {
                         weekdayPicker
                     }
+                    if preset == .perWeek {
+                        Stepper(value: $weeklyTarget, in: 1...6) {
+                            Text(weeklyTarget == 1 ? "Once a week" : "\(weeklyTarget) times a week")
+                                .monospacedDigit()
+                        }
+                        .accessibilityIdentifier("weeklyTarget")
+                    }
+                } header: {
+                    Text("How often")
+                } footer: {
+                    if preset == .perWeek {
+                        Text("Any days you like. Your streak counts weeks you hit the goal.")
+                    }
                 }
 
-                if editingHabit != nil {
+                Section {
+                    Toggle("Remind me", isOn: $remind)
+                        .accessibilityIdentifier("habitRemind")
+                    if remind {
+                        DatePicker("Time", selection: $reminderTime, displayedComponents: .hourAndMinute)
+                    }
+                } footer: {
+                    if remind {
+                        Text(preset == .perWeek
+                             ? "Only on days you still need, until you hit this week's goal."
+                             : "Only on days it's due and not yet done.")
+                    }
+                }
+
+                if let habit = editingHabit {
                     Section {
+                        Button(habit.isArchived ? "Restore habit" : "Archive habit") {
+                            habit.isArchived.toggle()
+                            habit.needsSync = true
+                            try? context.save()
+                            ReminderScheduler.shared.reschedule(in: context)
+                            dismiss()
+                        }
+                        .accessibilityIdentifier("archiveHabit")
                         Button("Delete habit", role: .destructive) { confirmingDelete = true }
+                    } footer: {
+                        Text(habit.isArchived
+                             ? "Restoring puts it back on your week with its history."
+                             : "Archiving hides it from your week but keeps its history. Restore it any time from Manage on the Week tab.")
                     }
                 }
             }
@@ -107,6 +158,7 @@ struct HabitEditorView: View {
                         SyncTombstone.record(habit, in: context)
                         context.delete(habit)
                         try? context.save()
+                        ReminderScheduler.shared.reschedule(in: context)
                     }
                     dismiss()
                 }
@@ -141,6 +193,15 @@ struct HabitEditorView: View {
         }
         name = habit.name
         value = habit.value
+        if let minutes = habit.reminderMinutes {
+            remind = true
+            reminderTime = calendar.date(from: DateComponents(hour: minutes / 60, minute: minutes % 60)) ?? reminderTime
+        }
+        if let target = habit.weeklyTarget {
+            preset = .perWeek
+            weeklyTarget = target
+            return
+        }
         switch habit.recurrence {
         case .daily: preset = .daily
         case .weekdaysOnly: preset = .weekdays
@@ -152,13 +213,18 @@ struct HabitEditorView: View {
 
     private func save() {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
-        if let habit = editingHabit {
+        let target = preset == .perWeek ? weeklyTarget : nil
+        let time = calendar.dateComponents([.hour, .minute], from: reminderTime)
+        let minutes = remind ? (time.hour ?? 8) * 60 + (time.minute ?? 0) : nil
+        let habit: Habit
+        if let existing = editingHabit {
+            habit = existing
             habit.name = trimmed
             habit.value = value
             habit.recurrence = recurrence
             habit.needsSync = true
         } else {
-            let habit = Habit(
+            habit = Habit(
                 name: trimmed,
                 value: value,
                 recurrence: recurrence,
@@ -167,7 +233,10 @@ struct HabitEditorView: View {
             )
             context.insert(habit)
         }
+        habit.weeklyTarget = target
+        habit.reminderMinutes = minutes
         try? context.save()
+        ReminderScheduler.shared.reschedule(in: context, askPermission: minutes != nil)
         dismiss()
     }
 }

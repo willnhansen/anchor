@@ -92,7 +92,8 @@ struct ClientProgress {
             guard let start = DayKey(string: habit.startDay) else { return nil }
             return HabitSnapshot(id: habit.id, valueID: habit.valueID,
                                  recurrence: Recurrence(weekdays: habit.scheduledWeekdays),
-                                 startDay: start, completedDays: done[habit.id] ?? [])
+                                 startDay: start, completedDays: done[habit.id] ?? [],
+                                 weeklyTarget: habit.weeklyTarget)
         }
     }
 }
