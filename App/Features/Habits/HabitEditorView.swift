@@ -73,19 +73,8 @@ struct HabitEditorView: View {
                         Text("Habit")
                     }
 
-                    Section {
-                        Picker("Serves", selection: $value) {
-                            if value == nil { Text("Choose a value").tag(PersonalValue?.none) }
-                            ForEach(values) { value in
-                                Label(value.label, systemImage: value.symbol).tag(Optional(value))
-                            }
-                        }
-                    } header: {
-                        Text("Why")
-                    } footer: {
-                        Text(value == nil
-                             ? "Pick the value this habit serves to save it."
-                             : "Every habit serves one of your values. That's what shows up in your weekly summary.")
+                    Section("Value") {
+                        valueChooser
                     }
 
                     Section {
@@ -106,10 +95,6 @@ struct HabitEditorView: View {
                         }
                     } header: {
                         Text("How often")
-                    } footer: {
-                        if preset == .perWeek {
-                            Text("Any days you like. Your streak counts weeks you hit the goal.")
-                        }
                     }
 
                     Section {
@@ -117,12 +102,6 @@ struct HabitEditorView: View {
                             .accessibilityIdentifier("habitRemind")
                         if remind {
                             DatePicker("Time", selection: $reminderTime, displayedComponents: .hourAndMinute)
-                        }
-                    } footer: {
-                        if remind {
-                            Text(preset == .perWeek
-                                 ? "Only on days you still need, until you hit this week's goal."
-                                 : "Only on days it's due and not yet done.")
                         }
                     }
 
@@ -137,17 +116,14 @@ struct HabitEditorView: View {
                             }
                             .accessibilityIdentifier("archiveHabit")
                             Button("Delete habit", role: .destructive) { confirmingDelete = true }
-                        } footer: {
-                            Text(habit.isArchived
-                                 ? "Restoring puts it back on your week with its history."
-                                 : "Archiving hides it from your week but keeps its history. "
-                                   + "Restore it any time from Manage on the Week tab.")
                         }
                     }
                 }
                 .themedRows()
             }
             .themedList()
+            // Controls take the chosen value's colour, so the habit reads as part of that value.
+            .tint(value.map { ValuePalette.color($0.colorIndex) } ?? Theme.accent)
             .navigationTitle(editingHabit == nil ? "New habit" : "Edit habit")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -172,6 +148,30 @@ struct HabitEditorView: View {
         }
     }
 
+    /// One chip per value, in the value's own colour and icon.
+    private var valueChooser: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], spacing: 8) {
+            ForEach(values) { option in
+                let color = ValuePalette.color(option.colorIndex)
+                let isOn = option.id == value?.id
+                Button { value = option } label: {
+                    Label(option.label, systemImage: option.symbol)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .padding(.horizontal, 8)
+                        .foregroundStyle(isOn ? Color.white : color)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(isOn ? color : color.opacity(0.12)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                .accessibilityIdentifier("valueChoice-\(option.label)")
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
     private var weekdayPicker: some View {
         HStack(spacing: 6) {
             ForEach(WeekCalendar.orderedWeekdays(calendar: calendar), id: \.self) { weekday in
@@ -183,7 +183,7 @@ struct HabitEditorView: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .foregroundStyle(isOn ? .white : .primary)
-                        .background(Circle().fill(isOn ? Theme.accent : Color.secondary.opacity(0.15)))
+                        .background(Circle().fill(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.15))))
                 }
                 .buttonStyle(.plain)
             }
