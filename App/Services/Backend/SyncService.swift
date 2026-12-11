@@ -35,6 +35,8 @@ final class SyncService {
     @ObservationIgnored private var saveObserver: NSObjectProtocol?
     @ObservationIgnored private let monitor = NWPathMonitor()
     @ObservationIgnored private var heartbeat: Task<Void, Never>?
+    /// When `last_seen_at` was last sent; in memory, so every launch reports once.
+    @ObservationIgnored var lastSeenSent: Date?
 
     /// How far back check-ins are pulled. Older history stays wherever it already is.
     let pullWindowDays = 120
@@ -88,6 +90,7 @@ final class SyncService {
         guard id != userID else { return }
         userID = id
         clients = []
+        lastSeenSent = nil
         guard let id else {
             status = .idle
             return
@@ -141,6 +144,7 @@ final class SyncService {
         try await pushHabits(client)
         try await pushCheckIns(client)
         try await pushCoachLinks(client)
+        try await sendLastSeenIfDue(client)
 
         var pending = false
         pending = try await pullValues(client, owner: owner) || pending

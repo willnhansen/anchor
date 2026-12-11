@@ -199,15 +199,6 @@ extension Habit {
     var fingerprint: String { HabitRecord(self).fingerprint }
 }
 
-/// A coach's view of one client link (from coach_links + the client's profile name).
-struct ClientLink: Identifiable, Equatable {
-    var id: UUID
-    var clientID: UUID
-    var clientName: String?
-    var canViewProgress: Bool
-    var activatedAt: Date?
-}
-
 // MARK: - Edge Function and coach_links payloads
 
 struct InviteRequest: Encodable {
@@ -264,26 +255,32 @@ struct LinkPatch: Encodable {
     }
 }
 
-struct ClientLinkRow: Decodable {
+/// One row of `coached_clients()`: a coach's view of an active link. The last-seen and
+/// last-check-in fields are null unless the client shares progress or has alerts on.
+struct ClientLink: Decodable, Identifiable, Equatable {
     let id: UUID
     let clientID: UUID
+    let clientName: String?
+    let timeZone: String
     let canViewProgress: Bool
+    let receivesLapseAlerts: Bool
+    let lapseThresholdDays: Int
     let activatedAt: Date?
+    let lastSeenAt: Date?
+    let lastCheckIn: String?
 
     enum CodingKeys: String, CodingKey {
-        case id
+        case id = "link_id"
         case clientID = "client_id"
+        case clientName = "display_name"
+        case timeZone = "time_zone"
         case canViewProgress = "can_view_progress"
+        case receivesLapseAlerts = "receives_lapse_alerts"
+        case lapseThresholdDays = "lapse_threshold_days"
         case activatedAt = "activated_at"
+        case lastSeenAt = "last_seen_at"
+        case lastCheckIn = "last_check_in"
     }
-}
 
-struct ProfileRow: Decodable {
-    let id: UUID
-    let displayName: String?
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case displayName = "display_name"
-    }
+    var displayName: String { clientName ?? "Unnamed client" }
 }

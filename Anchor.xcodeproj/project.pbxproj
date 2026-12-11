@@ -30,6 +30,7 @@
 		E38F037846A9175D33915ABC /* AnchorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EEEE45482CB7751C4F6B8DF /* AnchorApp.swift */; };
 		E96F650BDAB6DB24569FCF0D /* SyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68D6B4B564E147014711F89A /* SyncService.swift */; };
 		EA62517D798671B94AA459AE /* AnchorCore in Frameworks */ = {isa = PBXBuildFile; productRef = CA6FB21F5AD3F2DAAFEF9367 /* AnchorCore */; };
+		EB6CD861D62DC83F4EBCDD4B /* ClientProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B81F82FD87ED8B5A6B88F7 /* ClientProgressView.swift */; };
 		F78EE961E5E574EEF5FE8434 /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3140B974EA02DF8D87711EB2 /* AccountStore.swift */; };
 /* End PBXBuildFile section */
 
@@ -64,6 +65,7 @@
 		8E52F2DA77F3E408F2408CBC /* AnchorUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnchorUITests.swift; sourceTree = "<group>"; };
 		9854A2A2BE59E208BC44E433 /* CoachingSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachingSection.swift; sourceTree = "<group>"; };
 		9C3A9A319F61B281BF59AC3F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A0B81F82FD87ED8B5A6B88F7 /* ClientProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClientProgressView.swift; sourceTree = "<group>"; };
 		A127533E77F95E9CF4E9CB72 /* AnchorCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AnchorCore; path = Packages/AnchorCore; sourceTree = SOURCE_ROOT; };
 		AC1007D5BCC74B1319E34505 /* SyncService+Pull.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SyncService+Pull.swift"; sourceTree = "<group>"; };
 		B97357122DFF5839363222FE /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -179,6 +181,7 @@
 			isa = PBXGroup;
 			children = (
 				429FA93F72BFFC2D6215553A /* AccountCard.swift */,
+				A0B81F82FD87ED8B5A6B88F7 /* ClientProgressView.swift */,
 				9854A2A2BE59E208BC44E433 /* CoachingSection.swift */,
 				5C4FC7F6973D1870E6F06912 /* CoachView.swift */,
 			);
@@ -363,6 +366,7 @@
 				E38F037846A9175D33915ABC /* AnchorApp.swift in Sources */,
 				CE8719FD777E92B92C62FCA7 /* Backend.swift in Sources */,
 				E1C157F4B01C8024050105A8 /* CalendarService.swift in Sources */,
+				EB6CD861D62DC83F4EBCDD4B /* ClientProgressView.swift in Sources */,
 				3F185DDD19465D82D1B0CC06 /* CoachView.swift in Sources */,
 				CF1F0D17330D4F258E944439 /* CoachingSection.swift in Sources */,
 				DE5D9BDF843555AF72C796E1 /* HabitEditorView.swift in Sources */,

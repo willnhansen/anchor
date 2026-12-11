@@ -1,7 +1,6 @@
 import SwiftUI
 
 /// The coach's side: redeem an invite code and see who you coach.
-/// (Viewing a client's progress is #20.)
 struct CoachingSection: View {
     @Environment(SyncService.self) private var sync
     @State private var code = ""
@@ -18,12 +17,12 @@ struct CoachingSection: View {
                     .font(.subheadline).foregroundStyle(.secondary)
             } else {
                 ForEach(sync.clients) { client in
-                    HStack {
-                        Text(client.clientName ?? "Unnamed client").font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Text(client.canViewProgress ? "Shares progress" : "Alerts only")
-                            .font(.caption).foregroundStyle(.secondary)
+                    NavigationLink {
+                        ClientProgressView(link: client)
+                    } label: {
+                        ClientRow(client: client)
                     }
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("client-\(client.clientName ?? "unnamed")")
                 }
             }
@@ -64,6 +63,34 @@ struct CoachingSection: View {
             }
             working = false
         }
+    }
+}
+
+/// One person you coach: name, what they share, and whether they've gone quiet.
+private struct ClientRow: View {
+    let client: ClientLink
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(client.displayName).font(.subheadline.weight(.semibold))
+                if let status = client.lapseStatus() {
+                    LapseBadge(status: status, firstName: firstName).font(.caption)
+                } else {
+                    Text("Not sharing activity").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Text(client.canViewProgress ? "Shares progress" : "Alerts only")
+                .font(.caption).foregroundStyle(.secondary)
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
+        .padding(.vertical, 4)
+    }
+
+    private var firstName: String {
+        client.displayName.split(separator: " ").first.map(String.init) ?? client.displayName
     }
 }
 

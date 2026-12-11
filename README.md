@@ -18,6 +18,8 @@ See [docs/proposal.md](docs/proposal.md) and [docs/spec.md](docs/spec.md).
 | Supabase schema + Row-Level Security, with pgTAP cross-user tests | ✅ local (`supabase/`) |
 | Offline-first sync of values, habits and check-ins | ✅ against the local stack |
 | Real coach invites: `invite-coach` / `accept-invite`, coach-only mode | ✅ against the local stack |
+| Coach's view of a client: lapse status, this week by value and habit, last 4 weeks | ✅ against the local stack |
+| "Last seen" heartbeat, so a coach sees when a client stops opening the app | ✅ against the local stack |
 | Sign in with Apple (dev builds use email sign-in), hosted project, lapse email | ⏳ next |
 
 ## Run it
