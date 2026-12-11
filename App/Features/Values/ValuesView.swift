@@ -109,7 +109,6 @@ struct ValuesView: View {
                         .font(.subheadline)
                     }
                 }
-                .padding(.leading, 52)
             }
         }
         .padding(.vertical, 4)
@@ -132,7 +131,6 @@ struct ValuesView: View {
                 .foregroundStyle(Theme.ink.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.leading, 52)
     }
 
     private func add() {
