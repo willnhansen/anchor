@@ -54,10 +54,29 @@ enum BackendError: LocalizedError {
            let text = body["error"] {
             return .message(text.prefix(1).uppercased() + text.dropFirst())
         }
+        if let auth = error as? AuthError, let text = authMessage(auth) {
+            return .message(text)
+        }
         if (error as? URLError) != nil {
             return .message("Can't reach the server. Check your connection and try again.")
         }
         return .message(error.localizedDescription)
+    }
+}
+
+/// Plain-English versions of the Supabase Auth errors people actually hit.
+private func authMessage(_ error: AuthError) -> String? {
+    if case .weakPassword = error { return "Pick a longer password: at least 8 characters." }
+    switch error.errorCode {
+    case .invalidCredentials: return "That email and password don't match. Check them, or reset your password."
+    case .userAlreadyExists, .emailExists: return "There's already an account with that email. Sign in instead."
+    case .weakPassword: return "Pick a longer password: at least 8 characters."
+    case .emailNotConfirmed: return "Confirm your email first: open the link we sent you, then sign in."
+    case .otpExpired: return "That code is wrong or has expired. Check it, or ask for a new one."
+    case .samePassword: return "That's your current password. Choose a different one."
+    case .overEmailSendRateLimit, .overRequestRateLimit: return "Too many attempts. Wait a minute and try again."
+    case .signupDisabled: return "New accounts are turned off on this server."
+    default: return nil
     }
 }
 

@@ -247,24 +247,27 @@ final class BackendE2ETests: XCTestCase {
     }
 
     private func fillAccountForm(_ app: XCUIApplication, name: String?, email: String) {
+        let mode = app.segmentedControls["accountMode"]
+        XCTAssertTrue(mode.waitForExistence(timeout: 5), "should be signed out")
+        mode.buttons[name == nil ? "Sign in" : "New account"].tap()
         if let name {
-            let nameField = app.textFields["devName"]
+            let nameField = app.textFields["accountName"]
             XCTAssertTrue(nameField.waitForExistence(timeout: 5))
             nameField.tap()
             nameField.typeText(name)
         }
-        let emailField = app.textFields["devEmail"]
-        XCTAssertTrue(emailField.waitForExistence(timeout: 5), "should be signed out")
+        let emailField = app.textFields["accountEmail"]
+        XCTAssertTrue(emailField.waitForExistence(timeout: 5))
         emailField.tap()
         emailField.typeText(email)
-        app.secureTextFields["devPassword"].tap()
-        app.secureTextFields["devPassword"].typeText(password)
+        app.secureTextFields["accountPassword"].tap()
+        app.secureTextFields["accountPassword"].typeText(password)
     }
 
     private func signUp(_ app: XCUIApplication, name: String, email: String) {
         signOutIfNeeded(app)
         fillAccountForm(app, name: name, email: email)
-        app.buttons["devSignUp"].tap()
+        app.buttons["accountSubmit"].tap()
         XCTAssertTrue(app.buttons["accountMenu"].waitForExistence(timeout: 10), app.staticTexts["signInError"].label)
         dismissSavePasswordPrompt()
     }
@@ -281,7 +284,7 @@ final class BackendE2ETests: XCTestCase {
     private func signIn(_ app: XCUIApplication, email: String) {
         signOutIfNeeded(app)
         fillAccountForm(app, name: nil, email: email)
-        app.buttons["devSignIn"].tap()
+        app.buttons["accountSubmit"].tap()
         dismissSavePasswordPrompt()
     }
 
@@ -293,7 +296,7 @@ final class BackendE2ETests: XCTestCase {
     private func signOut(_ app: XCUIApplication) {
         app.buttons["accountMenu"].tap()
         app.buttons["Sign out"].tap()
-        XCTAssertTrue(app.textFields["devEmail"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.segmentedControls["accountMode"].waitForExistence(timeout: 5))
     }
 
     private func waitForSynced(_ app: XCUIApplication) -> Bool {

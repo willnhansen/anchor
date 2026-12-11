@@ -17,7 +17,8 @@ DEST="platform=iOS Simulator,name=$DEVICE"
 if [[ $OFFLINE == 0 ]]; then
   TEST_RUNNER_ANCHOR_E2E=1 exec xcodebuild -project Anchor.xcodeproj -scheme Anchor -destination "$DEST" \
     -derivedDataPath build -only-testing:AnchorUITests/BackendE2ETests/testInviteAcceptAndRestore \
-    -only-testing:AnchorUITests/BackendE2ETests/testGoalAndWhySyncAcrossDevices test "$@"
+    -only-testing:AnchorUITests/BackendE2ETests/testGoalAndWhySyncAcrossDevices \
+    -only-testing:AnchorUITests/AccountE2ETests test "$@"
 fi
 
 DB=supabase_db_anchor

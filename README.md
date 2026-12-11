@@ -24,7 +24,8 @@ See [docs/proposal.md](docs/proposal.md) and [docs/spec.md](docs/spec.md).
 | Real coach invites: `invite-coach` / `accept-invite`, coach-only mode | ✅ against the local stack |
 | Coach's view of a client: lapse status, this week by value and habit, last 4 weeks | ✅ against the local stack |
 | "Last seen" heartbeat, so a coach sees when a client stops opening the app | ✅ against the local stack |
-| Sign in with Apple (dev builds use email sign-in), hosted project, lapse email | ⏳ next |
+| Email accounts: sign up, sign in, reset password by emailed code | ✅ against the local stack |
+| Hosted project, lapse email | ⏳ next |
 
 ## Run it
 
@@ -66,6 +67,6 @@ supabase start && supabase functions serve   # leave running
 ./scripts/use-local-backend.sh               # writes Config/Secrets.xcconfig (untracked)
 ```
 
-Rebuild and run. The Coach tab now has a developer sign-in (email and password, Debug builds only) instead of the demo banner. Sign in on two simulators, or sign out and back in as someone else, to be the client and the coach. On a fresh install, "I'm here to coach someone" skips habit setup. `./scripts/use-local-backend.sh --off` goes back to fully offline. `-demo` launches always stay offline.
+Rebuild and run. The Coach tab now has email sign-in (create an account, sign in, or reset a forgotten password with an emailed code; local emails land in Mailpit at http://127.0.0.1:54324) instead of the demo banner. Sign in on two simulators, or sign out and back in as someone else, to be the client and the coach. On a fresh install, "I'm here to coach someone" skips habit setup. `./scripts/use-local-backend.sh --off` goes back to fully offline. `-demo` launches always stay offline.
 
 After adding or removing files, run `xcodegen generate` (`brew install xcodegen`). `project.yml` is the source of truth.
