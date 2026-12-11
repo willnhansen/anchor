@@ -53,7 +53,9 @@ struct ValueEditorView: View {
                     } header: {
                         Text("Why it matters")
                     } footer: {
-                        Text("Shown with your week and in reminders. \(why.count)/\(Self.whyLimit)")
+                        Text("\(why.count)/\(Self.whyLimit)")
+                            .monospacedDigit()
+                            .frame(maxWidth: .infinity, alignment: .trailing)
                     }
 
                     Section("Colour") {

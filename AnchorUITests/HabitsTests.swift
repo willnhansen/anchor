@@ -55,7 +55,7 @@ final class HabitsTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["weeklyProgress-\(habit)"].exists, "goal survives archive and restore")
     }
 
-    func testValueWhyShowsOnWeek() {
+    func testValueWhyShowsOnValues() {
         let app = launchWithSample()
         let why = "So I have energy for the people I love"
 
@@ -75,7 +75,7 @@ final class HabitsTests: XCTestCase {
 
         app.tabBars.buttons["Week"].tap()
         app.swipeUp()
-        XCTAssertTrue(app.descendants(matching: .any).matching(mentionsWhy).firstMatch.waitForExistence(timeout: 5),
-                      "why shows in By value")
+        XCTAssertFalse(app.descendants(matching: .any).matching(mentionsWhy).firstMatch.exists,
+                       "the why stays on the Values tab, not the week")
     }
 }
