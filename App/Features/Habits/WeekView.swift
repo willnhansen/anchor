@@ -20,9 +20,15 @@ struct WeekView: View {
     private var days: [DayKey] { WeekCalendar.week(offset: weekOffset, from: today, calendar: calendar) }
     /// The week up to today: progress counts only days that have happened.
     private var daysSoFar: [DayKey] { days.filter { $0 <= today } }
+    /// Habits that had started by the end of the week being shown.
+    private var weekHabits: [Habit] {
+        guard let last = days.last else { return habits }
+        return habits.filter { $0.startDay <= last }
+    }
 
     var body: some View {
-        let snapshots = habits.map(\.snapshot)
+        let weekHabits = self.weekHabits
+        let snapshots = weekHabits.map(\.snapshot)
         NavigationStack {
             ScrollView {
                 VStack(spacing: Theme.spacing) {
@@ -32,15 +38,17 @@ struct WeekView: View {
                     if habits.isEmpty {
                         emptyState
                     } else {
-                        HabitGrid(days: days, today: today, habits: habits) { habit, day in
-                            habit.toggle(on: day, in: context)
-                            // Persist now (and let sync see it) rather than waiting for autosave.
-                            try? context.save()
-                            ReminderScheduler.shared.reschedule(in: context)
-                        } onEdit: { habit in
-                            editor = .edit(habit)
-                        } onOpen: { habit in
-                            detail = habit
+                        if !weekHabits.isEmpty {
+                            HabitGrid(days: days, today: today, habits: weekHabits) { habit, day in
+                                habit.toggle(on: day, in: context)
+                                // Persist now (and let sync see it) rather than waiting for autosave.
+                                try? context.save()
+                                ReminderScheduler.shared.reschedule(in: context)
+                            } onEdit: { habit in
+                                editor = .edit(habit)
+                            } onOpen: { habit in
+                                detail = habit
+                            }
                         }
                         ValueSummary(values: values, snapshots: snapshots, days: daysSoFar)
                     }

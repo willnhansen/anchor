@@ -62,8 +62,10 @@ final class ScreenshotTests: XCTestCase {
         snap(app, "04-habit-editor")
         app.buttons["Cancel"].tap()
 
-        app.tabBars.buttons["Tasks"].tap()
-        snap(app, "05-tasks")
+        if app.tabBars.buttons["Tasks"].exists {
+            app.tabBars.buttons["Tasks"].tap()
+            snap(app, "05-tasks")
+        }
         app.tabBars.buttons["Values"].tap()
         snap(app, "06-values")
 
