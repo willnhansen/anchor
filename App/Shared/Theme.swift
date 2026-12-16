@@ -84,13 +84,17 @@ struct ProgressBar: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let width = proxy.size.width
+            let filled = max(6, width * min(fraction, 1))
             ZStack(alignment: .leading) {
                 Capsule().fill(color.opacity(0.18))
+                // Slide a full-width fill in from the left. Only the offset animates,
+                // so the bar moves with its card instead of trailing behind it.
                 Capsule()
                     .fill(color)
-                    .frame(width: max(6, proxy.size.width * min(fraction, 1)))
-                    .animation(.snappy, value: fraction)
+                    .animation(.snappy) { $0.offset(x: filled - width) }
             }
+            .clipShape(Capsule())
         }
         .frame(height: 8)
     }

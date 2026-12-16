@@ -84,12 +84,17 @@ struct RootView: View {
 }
 
 struct MainTabView: View {
+    /// Tasks are hidden for now; flip this to bring the tab back.
+    static let showsTasks = false
+
     var body: some View {
         TabView {
             WeekView()
                 .tabItem { Label("Week", systemImage: "checklist") }
-            TasksView()
-                .tabItem { Label("Tasks", systemImage: "calendar") }
+            if Self.showsTasks {
+                TasksView()
+                    .tabItem { Label("Tasks", systemImage: "calendar") }
+            }
             ValuesView()
                 .tabItem { Label("Values", systemImage: "heart.text.square") }
             CoachView()

@@ -19,6 +19,7 @@ final class TaskCalendarTests: XCTestCase {
         allowCalendarAccess(timeout: 2)
         app.buttons["loadSampleData"].tap()
         XCTAssertTrue(app.navigationBars["This week"].waitForExistence(timeout: 5))
+        try XCTSkipUnless(app.tabBars.buttons["Tasks"].exists, "The Tasks tab is hidden for now")
         app.tabBars.buttons["Tasks"].tap()
 
         // New task, choosing a calendar (asks for full access the first time).
