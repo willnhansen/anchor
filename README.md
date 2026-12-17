@@ -1,31 +1,31 @@
 # Anchor
 
-A habit tracker that ties each habit to a personal value and adds a coach for accountability.
-See [docs/proposal.md](docs/proposal.md) and [docs/spec.md](docs/spec.md).
+**An iOS habit tracker that ties every habit to something you care about, with a coach who can see your week.**
 
-## Early demo: what works
+Most habit apps run on streaks and daily nags, which wear off within weeks. Anchor bets that habits last when each one serves a personal value, like Health or Learning, and when someone you trust can see whether you're showing up.
 
-| Area | Status |
-|---|---|
-| Values onboarding (pick 3–5, or add your own) | ✅ |
-| Weekly habit grid with one-tap check-off, streaks, past-week navigation | ✅ |
-| Progress by value ("Health 9/12") and overall ring | ✅ |
-| Habit editor: daily / weekdays / pick days, or "N times a week, any days", tagged to a value | ✅ |
-| Habit history: month calendar (tap a past day to fix it), current and best streak, last 30 days | ✅ |
-| Habit reminders: local notifications only on days the habit is still due | ✅ |
-| Archive a habit without losing its history, restore it, reorder your habits | ✅ |
-| Values with an icon, colour and a one-line "why it matters", shown on the Values tab and in reminders | ✅ |
-| Tasks with due dates, kept in step with Calendar both ways: edit, tick or delete in either app | ✅ |
-| Coach: invite code, permissions, simulated accept, revoke, "what your coach sees" | ✅ local only |
-| Lapse demo: simulate quiet days, preview the coach's alert email | ✅ local only, nothing is sent |
-| Offline-first SwiftData store with `needsSync` flags, ready for sync | ✅ |
-| Supabase schema + Row-Level Security, with pgTAP cross-user tests | ✅ local (`supabase/`) |
-| Offline-first sync of values, habits and check-ins | ✅ against the local stack |
-| Real coach invites: `invite-coach` / `accept-invite`, coach-only mode | ✅ against the local stack |
-| Coach's view of a client: lapse status, this week by value and habit, last 4 weeks | ✅ against the local stack |
-| "Last seen" heartbeat, so a coach sees when a client stops opening the app | ✅ against the local stack |
-| Email accounts: sign up, sign in, reset password by emailed code | ✅ against the local stack |
-| Hosted project, lapse email | ⏳ next |
+<p align="center">
+  <img src="docs/screenshots/readme-strip.png" alt="Choosing values, the weekly check-in grid, progress by value, and the coach's view" width="100%">
+</p>
+
+## What it does
+
+- **Start from your values.** Pick a few values, or write your own with an icon, colour and a line on why it matters. Every habit belongs to one.
+- **Check off your week on one screen.** A row per habit, a circle per day, one tap to check in. Browse back through past weeks.
+- **See progress by value.** Rings and bars show how each value is going this week, counting only the days so far, so a missed Monday isn't a failed week.
+- **Flexible goals.** Habits can be daily, on chosen weekdays, or "3 times a week, any days". Backfill from a start date, view a month of history, and track current and best streaks.
+- **Reminders** go out only on days a habit is still due.
+- **Invite a coach.** A coach, therapist or friend gets a read-only view of your week and is flagged when you go quiet. You choose which habits they can see, and you can revoke access any time.
+- **Works offline.** Everything is stored on the phone and syncs when you're signed in.
+
+## How it's built
+
+- **App:** SwiftUI and SwiftData, offline-first. Pure logic (dates, recurrence, progress, streaks, sync merging) lives in the `AnchorCore` Swift package.
+- **Backend:** Supabase (Postgres with row-level security, Auth, Edge Functions). Privacy is enforced in the database, with a cross-user test for every table.
+- **Tests:** unit tests for `AnchorCore`, pgTAP database tests, Edge Function tests, and end-to-end UI tests, including one that edits through a backend outage.
+- Built for Stanford CS146S using Claude Code across the whole lifecycle. See [docs/proposal.md](docs/proposal.md) and [docs/spec.md](docs/spec.md).
+
+**Not built yet:** Sign in with Apple and TestFlight (both need a paid Apple developer account), a hosted backend (sync and coaching run against a local Supabase stack), and lapse emails or push notifications.
 
 ## Run it
 
